@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brim. Your day only holds so much.</title>
+<meta name="description" content="Brim is a day planner for Mac and iPhone. Meetings are solid glass, tasks are liquid, and the waterline is when you're done.">
+<meta name="theme-color" content="#141C28">
+<meta property="og:title" content="Brim. Your day only holds so much."><meta property="og:description" content="A day planner that shows you what fits, and what never did.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 4v17a7 7 0 0 0 7 7h4a7 7 0 0 0 7-7V4' fill='none' stroke='%23889' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M9 18h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z' fill='%232340C8'/%3E%3Cpath d='M9 13h14v5H9z' fill='%23F0553A'/%3E%3Cpath d='M9 10h14v3H9z' fill='%23F2C033'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#0E141B;--paper:#F5F1EA;--fg:var(--paper);--deep:#2340C8;--steady:#F0553A;--small:#F2C033;--ui:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;--disp:system-ui,-apple-system,"Segoe UI Variable Display","Segoe UI",Roboto,sans-serif;--pad:clamp(20px,4.2vw,64px)}
+*{box-sizing:border-box;margin:0}
+html{background:#141C28;-webkit-text-size-adjust:100%;scroll-behavior:auto}
+body{font:450 17px/1.5 var(--ui);color:var(--fg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2.5px solid #4C7DFF;outline-offset:3px;border-radius:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;touch-action:pan-y}
+.skip{position:fixed;left:16px;top:-60px;z-index:50;background:#fff;color:#111;padding:10px 16px;border-radius:12px}.skip:focus{top:16px}
+
+/* top bar: brand, the time, one way in */
+.bar{position:fixed;z-index:30;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px var(--pad);pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{justify-self:start;text-decoration:none;display:flex;height:44px;align-items:center}
+.brand svg{height:25px;width:auto;display:block;overflow:visible}
+.clock{height:40px;min-width:128px;padding:0 18px;border-radius:20px;font-variant-numeric:tabular-nums;font-weight:590;font-size:15px;letter-spacing:-.005em;display:flex;align-items:center;justify-content:center;gap:9px}
+.clock i{width:7px;height:20px;border-radius:4px;border:1.3px solid currentColor;position:relative;overflow:hidden;opacity:.9}
+.clock i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--lv,50%);background:currentColor}
+.cta{justify-self:end;height:40px;padding:0 18px;border-radius:20px;font-weight:590;font-size:15px;text-decoration:none;display:flex;align-items:center;white-space:nowrap}
+.hours{position:absolute;top:66px;left:50%;transform:translateX(-50%) translateY(-6px);width:248px;padding:8px;border-radius:24px;opacity:0;visibility:hidden;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.1),visibility .25s}
+.hours{background:color-mix(in srgb,var(--bgc,#141C28) 62%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.hours.open{opacity:1;visibility:visible;transform:translateX(-50%)}
+.hours a{display:flex;justify-content:space-between;padding:8px 14px;border-radius:16px;text-decoration:none;font-size:15px;font-weight:530}
+.hours a span{opacity:.62;font-variant-numeric:tabular-nums;font-weight:450}.hours a:hover{background:color-mix(in srgb,currentColor 11%,transparent)}
+
+/* scenes */
+main{position:relative;z-index:2;pointer-events:none}
+.sc{position:relative;height:var(--h,200vh)}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;padding:96px var(--pad) clamp(28px,5vh,56px);display:flex}
+.live .pin{position:fixed;left:0;right:0}.cap.off,.cap.off *,footer.off *{pointer-events:none!important}
+.cap{max-width:min(560px,42vw);will-change:opacity}
+.cap a,.cap button,.cap form{pointer-events:auto}
+h2{font-family:var(--disp);font-variation-settings:'wdth' var(--wd,100),'wght' var(--wg,600);font-weight:var(--wg,600);font-size:var(--fs,clamp(44px,6.2vw,104px));line-height:var(--lh,.96);letter-spacing:var(--ls,-.022em);text-wrap:balance}
+.cap p{margin-top:22px;font-size:clamp(17px,1.32vw,20px);line-height:1.46;max-width:35ch;text-wrap:pretty}
+.br{align-items:flex-end;justify-content:flex-end}.bl{align-items:flex-end}.ml{align-items:center}.mr{align-items:center;justify-content:flex-end}.tl{align-items:flex-start}.bc{align-items:flex-end;justify-content:center;text-align:center}
+.beats{position:relative;display:grid}.beats>*{grid-area:1/1;transition:opacity .5s,transform .8s cubic-bezier(.2,.8,.2,1)}.beats>:not(.on){opacity:0;transform:translateY(18px)}.beats>.off{transform:translateY(-18px)}
+.btn{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:26px;font-weight:610;font-size:17px;text-decoration:none;letter-spacing:-.008em}
+.solid{background:var(--fg);color:var(--bgc,#141C28)}
+#hero .pin{align-items:flex-end;justify-content:space-between}
+#hero .cap{max-width:380px}#flood{--lh:.86}#choose{--lh:.92}#hero .cap p{margin:0 0 22px;max-width:31ch}
+.cue{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:530}
+.cue i{width:22px;height:34px;border:1.6px solid currentColor;border-top:0;border-radius:2px 2px 8px 8px;position:relative;overflow:hidden}
+.cue i::after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:bottom;animation:rise 3.2s cubic-bezier(.5,0,.3,1) infinite}@keyframes rise{0%{transform:scaleY(.06)}70%{transform:scaleY(1.02);opacity:1}100%{transform:scaleY(1.02);opacity:0}}
+.touch{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-weight:570;font-size:16px}
+.touch b{width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:ping 2s infinite}@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}80%,100%{box-shadow:0 0 0 14px transparent}}
+
+/* labels pinned to the glass */
+#pins{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:590;font-size:15px;letter-spacing:-.01em;will-change:transform,opacity}
+.drop{color:#fff;text-align:center;line-height:1.15;text-shadow:0 1px 10px rgb(0 0 0/.35)}.drop small{display:block;font-weight:500;font-size:13px;opacity:.86;font-variant-numeric:tabular-nums}
+.wl{height:38px;border-radius:19px;padding:0 16px;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.wl::before{content:"";position:absolute;right:100%;top:50%;width:26px;height:1.5px;background:currentColor;opacity:.75}
+.grab{position:absolute;left:0;top:0;width:128px;height:44px;margin:-22px 0 0 -64px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;pointer-events:auto;opacity:0}
+.grab i{width:58px;height:13px;border-radius:7px}
+#frz{position:absolute;left:0;top:0;pointer-events:auto;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;place-items:center}
+#frz svg{width:92px;height:92px;transform:rotate(-90deg)}#frz circle{fill:none;stroke:#fff;stroke-width:3;opacity:.4}#frz .pr{opacity:1;stroke-dasharray:264;stroke-dashoffset:calc(264*(1 - var(--p,0)));stroke-linecap:round}
+
+/* ---------- Mac ---------- */
+#stage{position:fixed;inset:0;z-index:4;pointer-events:none}
+.mac{position:absolute;left:0;top:0;width:1080px;height:690px;transform-origin:0 0;color:#11171F;font:450 13px/1.36 var(--ui);letter-spacing:-.003em;visibility:hidden}
+.mac.on *{pointer-events:auto}.mac.on .thru{pointer-events:none}
+.side{position:absolute;left:8px;top:8px;bottom:8px;width:206px;border-radius:19px;padding:14px 10px;display:flex;flex-direction:column}
+.lights{display:flex;gap:8px;padding:2px 6px 18px}.lights i{width:12px;height:12px;border-radius:50%;background:#0002;box-shadow:inset 0 0 0 .5px #0002}
+.side nav button,.side nav .nv{display:flex;align-items:center;gap:9px;width:100%;height:30px;padding:0 9px;border-radius:9px;font-weight:500;text-align:left}.side nav button[aria-current]{background:#0B1A3014;font-weight:600}.side nav .nv.over{background:#2F62F433;box-shadow:inset 0 0 0 1.5px #2F62F4}
+.side nav svg{width:16px;height:16px;flex:none}.side nav em{margin-left:auto;font-style:normal;opacity:.55;font-variant-numeric:tabular-nums}
+.side h4{font-size:11px;font-weight:600;color:#11171FA0;padding:20px 9px 7px}
+.kinds{list-style:none;padding:0}.kinds li{display:flex;align-items:center;gap:9px;height:26px;padding:0 9px}.kinds li em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;color:#11171FA8}
+.sw{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 3px #0002}.sw.d{background:radial-gradient(circle at 35% 25%,#6E8BFF,#2340C8 55%,#14268A)}.sw.s{background:radial-gradient(circle at 35% 25%,#FFA58F,#F0553A 55%,#C5351D)}.sw.m{background:radial-gradient(circle at 35% 25%,#FFEFAE,#F2C033 55%,#D79A0C)}.sw.g{background:linear-gradient(160deg,#fff,#CBD8DD);box-shadow:inset 0 0 0 1px #8fa3ad88;border-radius:4px}
+.me{margin-top:auto;display:flex;align-items:center;gap:9px;padding:8px 9px 2px}.me i{width:26px;height:26px;border-radius:50%;background:#11171F;color:#fff;font:600 11px/26px var(--ui);text-align:center;font-style:normal}
+.dayhd{position:absolute;left:240px;top:18px;right:308px;display:flex;align-items:flex-start;justify-content:space-between}
+.dayhd h3{font-size:22px;font-weight:700;letter-spacing:-.018em;line-height:1.15}.dayhd p{color:#11171FAD;font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}.dayhd p.bad{color:#C8321A;font-weight:600}
+.tools{display:flex;gap:8px}.cap36{height:34px;border-radius:17px;display:flex;align-items:center;padding:0 4px}.cap36 button{height:28px;min-width:30px;padding:0 9px;border-radius:14px;display:grid;place-items:center;font-weight:590}.cap36 button:hover{background:#0B1A3012}.cap36 svg{width:16px;height:16px}
+.slot{position:absolute;left:318px;top:112px;width:343px;height:520px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.slot.drag{cursor:grabbing}
+.axis{position:absolute;left:266px;top:112px;height:520px;width:40px;pointer-events:none}.axis span{position:absolute;right:0;transform:translateY(50%);font-size:11px;font-weight:500;color:#11171F9c;font-variant-numeric:tabular-nums;white-space:nowrap}.axis span.end{font-weight:650;color:#11171F}
+.st{position:absolute;left:21px;height:20px;margin-top:-10px;padding:0 6px;border-radius:7px;color:#fff;font-weight:600;font-size:12px;line-height:20px;white-space:nowrap;text-shadow:0 1px 3px rgb(0 0 0/.34);transition:opacity .3s;max-width:300px}.st small{font-size:12px;font-weight:450;opacity:.9;margin-left:5px;font-variant-numeric:tabular-nums}.st.m{color:#2A1B00;text-shadow:none}.st.ice{color:#0E2A4A;text-shadow:none}.mt{position:absolute;top:0;margin-top:-10px;height:20px;line-height:20px;font-weight:600;font-size:12px;color:#10212B;white-space:nowrap;pointer-events:none}.mt small{font-size:12px;font-weight:450;margin-left:5px;font-variant-numeric:tabular-nums}.st[aria-pressed=true]{background:rgb(255 255 255/.24)}.st:hover{background:rgb(255 255 255/.18)}
+.lvl{position:absolute;left:674px;top:0;height:26px;margin-top:-13px;padding:0 10px;border-radius:13px;background:#11171F;color:#fff;font-weight:620;font-size:12px;line-height:26px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}.lvl::before{content:"";position:absolute;right:100%;top:12px;width:13px;border-top:2px solid #11171F}.lvl.bad{background:#C8321A}.lvl.bad::before{border-color:#C8321A}
+.mgrab{position:absolute;height:22px;margin-top:-11px;left:330px;width:240px;cursor:ns-resize;touch-action:none;display:grid;place-items:center;opacity:0}.mgrab i{width:34px;height:5px;border-radius:3px;background:#11171F;opacity:.55}.mac.edit .mgrab{opacity:1}
+.insp{position:absolute;right:0;top:0;bottom:0;width:286px;padding:22px 20px 18px;border-left:1px solid #0B1A3014;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.cards{display:grid;gap:9px;align-content:start}.insp h4{font-size:15px;font-weight:680;letter-spacing:-.01em}.insp .note{color:#11171FB0}
+.card{padding:12px 13px 11px;border-radius:15px;background:#0B1A300A;transition:opacity .4s,transform .5s,max-height .5s,padding .5s,margin .5s;max-height:104px;overflow:hidden}.card.done{opacity:0;transform:translateX(24px);max-height:0;padding-block:0;margin-top:-9px;visibility:hidden}
+.card header{display:flex;align-items:center;gap:8px;font-weight:620;font-size:13px}.card header span:last-child{margin-left:auto;font-weight:450;font-variant-numeric:tabular-nums;color:#11171FB0}
+.verbs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.verbs button,.mb{height:28px;border-radius:9px;background:#fff;font-weight:570;font-size:12px;box-shadow:0 0 0 .5px #0B1A3026,0 1px 1.5px #0B1A301c}.verbs button:hover,.mb:hover{background:#E9F0FF}.verbs button.best{background:#1D4FE0;color:#fff;box-shadow:none}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:30px;font-variant-numeric:tabular-nums}.row b{font-weight:620}.stepper{display:flex;align-items:center;gap:8px}.stepper .mb{width:28px;font-size:16px;line-height:26px}
+.likely{padding:14px;border-radius:17px;background:#0B1A300A}.likely .beads{display:flex;align-items:center;gap:15px;margin-bottom:11px;height:66px}.bead{border-radius:50%;flex:none;position:relative;display:grid;place-items:center}.bead.g{border:1.6px dashed #11171F99}.bead.g i{border-radius:50%}
+.tgl{width:38px;height:22px;border-radius:11px;background:#0B1A3030;position:relative;transition:background .25s}.tgl::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}.tgl[aria-checked=true]{background:#3B9BE8}.tgl[aria-checked=true]::after{transform:translateX(16px)}
+
+/* ---------- iPhone ---------- */
+.phone{position:absolute;left:0;top:0;width:417px;height:876px;transform-origin:0 0;border-radius:67px;background:#0A0B0D;box-shadow:0 0 0 2px #3a3d42,0 0 0 4.5px #8d9298,0 0 0 6px #2b2d31,0 50px 90px -20px rgb(10 14 20/.42),0 18px 34px -14px rgb(10 14 20/.35);color:#11171F;font:450 17px/1.3 var(--ui);letter-spacing:-.012em;visibility:hidden}
+.phone.on *{pointer-events:auto}
+.phone::before,.phone::after{content:"";position:absolute;background:#6f747a;border-radius:2px}.phone::before{left:-9px;top:182px;width:4px;height:62px;box-shadow:0 80px #6f747a,0 -58px 0 -14px #6f747a}.phone::after{right:-9px;top:228px;width:4px;height:100px}
+.scr{position:absolute;inset:12px;border-radius:55px;overflow:hidden;background:linear-gradient(180deg,var(--p1,#DCE8F0),var(--p2,#F6F3EC))}
+.stat{position:absolute;top:0;left:0;right:0;height:59px;display:flex;justify-content:space-between;align-items:center;padding:9px 32px 0 46px;font-weight:620;font-variant-numeric:tabular-nums}.stat svg{height:13px}
+.isl{position:absolute;top:11px;left:50%;height:37px;transform:translateX(-50%);min-width:126px;padding:0 13px 0 11px;border-radius:19px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:52px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.isl i{width:13px;height:20px;border:1.5px solid #fff;border-top:0;border-radius:1px 1px 5px 5px;position:relative;overflow:hidden}.isl i::after{content:"";position:absolute;inset:auto 0 0 0;height:var(--lv,60%);background:linear-gradient(#F2C033,#F0553A 45%,#4F6CFF 62%)}
+.phd{position:absolute;top:68px;left:22px;right:22px}.phd small{display:block;font-size:15px;font-weight:530;color:#11171FA8}.phd strong{font-size:34px;font-weight:720;letter-spacing:-.024em;line-height:1.12;font-variant-numeric:tabular-nums}.phd strong.bad{color:#C8321A}
+#mini{position:absolute;left:50%;top:158px;width:266px;height:390px;transform:translateX(-50%)}
+.lg{background:rgb(255 255 255/.46);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 .7px rgb(255 255 255/.75),inset 1.5px 1.5px 1px -1px #fff,inset -1px -1px 1px -.5px rgb(255 255 255/.6),0 10px 30px rgb(20 30 40/.13)}
+.pour{position:absolute;left:12px;right:12px;bottom:26px;border-radius:34px;padding:14px;transition:transform .6s cubic-bezier(.2,.9,.25,1.05),opacity .4s}
+.pour .in{display:flex;gap:9px;align-items:center}.pour input{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:22px;background:rgb(255 255 255/.72);font-size:17px;font-weight:500;color:#11171F;outline-offset:1px}.pour input::placeholder{color:#11171F94}
+.go{width:44px;height:44px;border-radius:50%;background:#1D4FE0;color:#fff;display:grid;place-items:center;flex:none}.go svg{width:20px}
+.chips{display:flex;gap:7px;margin-top:10px}.chips button{flex:1;height:38px;border-radius:19px;background:rgb(255 255 255/.5);font-size:15px;font-weight:560;display:flex;align-items:center;justify-content:center;gap:7px;font-variant-numeric:tabular-nums}.chips button[aria-pressed=true]{background:#11171F;color:#fff}
+.lk{font-size:14px;line-height:1.3;color:#11171FC4;padding:10px 6px 0;min-height:28px}
+.ask{position:absolute;left:12px;right:12px;bottom:26px;border-radius:36px;padding:17px 16px 15px;transition:transform .7s cubic-bezier(.2,.9,.25,1.05),opacity .4s}
+.ask .who{display:flex;gap:11px;align-items:center}.ask .who i{width:42px;height:42px;border-radius:50%;background:#C9D6DA;display:grid;place-items:center;font-style:normal;font-weight:640;font-size:15px}.ask .who b{display:block;font-weight:640;font-size:16px}.ask .who span{font-size:16px}
+.ask .why{margin:12px 2px;font-size:15px;color:#11171FC8}.ask button{display:block;width:100%;height:50px;border-radius:25px;font-weight:620;margin-top:8px;font-size:17px;background:rgb(255 255 255/.6)}.ask button.pri{background:#1D4FE0;color:#fff}
+.ask .sent{display:none;padding:4px 4px 6px}.ask .sent b{display:block;font-size:20px;font-weight:680;letter-spacing:-.018em}.ask .sent p{font-size:16px;margin-top:5px;color:#11171FCC}.ask.said .q{display:none}.ask.said .sent{display:block}
+.phone[data-mode=pour] .ask,.phone[data-mode=ask] .pour{transform:translateY(130%);opacity:0;visibility:hidden}
+.home{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#11171F}
+
+/* finale */
+#join .cap{max-width:760px}
+.join{display:flex;gap:8px;margin:30px auto 0;max-width:470px;padding:7px;border-radius:33px}
+.join input{flex:1;min-width:0;height:52px;padding:0 20px;font-size:17px;font-weight:500;border-radius:26px;outline-offset:-2px}.join input::placeholder{color:inherit;opacity:.74}
+.join button{height:52px;padding:0 24px;border-radius:26px;background:var(--paper);color:#15110F;font-weight:630;white-space:nowrap}
+#msg{min-height:26px;margin:14px auto 0;font-size:16px;max-width:46ch}
+footer{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;display:flex;justify-content:space-between;font-size:14px;color:color-mix(in srgb,var(--paper) 78%,transparent)}
+#seen{background:rgb(20 16 18/.62);color:var(--paper);border-radius:13px;padding:7px 12px;font-size:14px;line-height:1.3;opacity:0;transition:opacity .2s}#seen small{display:block;opacity:.8;font-weight:450}
+
+@media (max-width:820px),(max-aspect-ratio:9/10){
+  body{font-size:16px}.bar{padding:12px 16px}.cta{padding:0 15px;font-size:14px}.clock{min-width:104px;padding:0 13px;font-size:14px}.brand svg{height:21px}
+  .bar{grid-template-columns:1fr auto auto;gap:8px}.hours{left:auto;right:16px;transform:translateY(-6px)}.hours.open{transform:none}.cap{max-width:none!important;width:100%}.cap p{font-size:17px;max-width:34ch;margin-top:14px}h2{font-size:var(--fsm,clamp(42px,13vw,72px))}
+  .pin{padding:74px 20px 30px}.bl,.br,.ml,.mr{align-items:flex-end;justify-content:flex-start}.tl{align-items:flex-start}
+  #hero .pin{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:18px}#hero .cap p{max-width:30ch;margin-bottom:16px}.cue{display:none}
+  .touch{margin-top:14px}.join{margin-top:20px}.join input{padding:0 14px}.join button{padding:0 17px;font-size:16px}
+  .mac{width:372px;height:470px}.side,.tools{display:none}.dayhd{left:18px;top:16px;right:18px}.axis{left:2px;top:84px;height:360px}.slot{left:50px;top:84px;width:237px;height:360px}.lvl{left:296px;padding:0 8px;font-size:11px}.mgrab{left:60px;width:160px}.st{left:16px;font-size:11px;max-width:200px}.st small,.mt,.mt small{font-size:11px}
+  .insp{left:0;top:auto;bottom:0;width:auto;height:auto;border:0;padding:0 12px 12px;display:none}.mac[data-c=choose]{height:578px}.mac[data-c=choose] .insp{display:flex}.mac[data-c=choose] .insp>:not(.cards){display:none}.mac[data-c=choose] .axis{height:330px}.mac[data-c=choose] .slot{height:330px;width:218px}
+  .cards{display:grid}.cards .card{grid-area:1/1}.cards .card.wait{opacity:0;visibility:hidden}.verbs button{height:38px;font-size:14px}
+  .mac[data-c=play]{height:300px}.mac[data-c=play] .slot{left:110px;top:52px;height:232px;width:153px}.mac[data-c=play] .axis{left:62px;top:52px;height:232px}.mac[data-c=play] .axis span:nth-child(even){display:none}.mac[data-c=play] .lvl{left:272px}.mac[data-c=play] .mgrab{left:106px}.mac[data-c=play] .mt small{display:none}.mac[data-c=play] .dayhd{top:10px}.mac[data-c=play] .dayhd h3{font-size:17px}.mac[data-c=play] .st{font-size:10px}
+  footer{position:static;margin-top:22px;justify-content:center;gap:18px;pointer-events:auto}#join .pin{flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px}#choose .cap p{font-size:16px;line-height:1.38;max-width:44ch;margin-top:10px}#choose .touch{display:none}#yours .cap p{font-size:15px;line-height:1.36;max-width:none;margin-top:8px}#year .cap{margin-bottom:12px}
+}
+@media (max-width:820px),(max-aspect-ratio:9/10){.phone[data-mode=pour] #mini{top:326px}.phone[data-mode=pour] .pour{bottom:auto;top:128px}}
+.still .cue i::after,.still .touch b{animation:none}
+@media (max-width:820px) and (max-height:719px){#yours .cap p{display:none}.cap p{font-size:16px;line-height:1.38}h2{font-size:min(var(--fsm,42px),7.6vh)}#choose .cap p{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-transparency:reduce){.lg{background:#F4F6F7;-webkit-backdrop-filter:none;backdrop-filter:none}#seen{background:#141012}.hours{background:var(--bgc,#141C28);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* without WebGL the story still reads */
+.nogl #gl,.nogl #pins,.nogl #stage,.nogl .touch{display:none}.nogl .sc{height:auto}.nogl #yours,.nogl .cue{display:none!important}.nogl h1.sr{max-width:62vw}.nogl h2.sr{position:static;width:auto;height:auto;clip-path:none;white-space:normal}.sg{display:none}.nogl .sg{display:block;position:fixed;z-index:1;right:9vw;top:50%;width:min(26vw,300px);aspect-ratio:1.09/1.62;transform:translateY(-50%);border:12px solid rgb(214 238 240/.55);border-top:0;border-radius:4px 4px 46px 46px;background:linear-gradient(rgb(255 255 255/.10) 9%,#F2C033 9% 22%,#F0553A 23% 47%,#2340C8 49%);box-shadow:0 40px 90px -30px #000a,inset 0 0 26px rgb(255 255 255/.35)}.sg::before,.sg::after{content:'';position:absolute;border-radius:9px;background:rgb(220 240 242/.82);box-shadow:inset 0 0 0 1.5px #fff}.sg::before{left:0;width:78%;top:31%;height:6%}.sg::after{right:0;width:76%;top:52%;height:13%}.nogl .pin{position:relative;height:auto;min-height:66vh}.nogl h1.sr{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font:800 clamp(56px,13vw,190px)/.9 var(--disp);letter-spacing:-.03em;font-stretch:50%}.nogl #hero .pin{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:30px}.nogl .beats{gap:60px}.nogl .beats>*{grid-area:auto;opacity:1;transform:none}.nogl body,.nogl{background:linear-gradient(#16202E,#33485c 14%,#6d8496 24%,#3a5061 60%,#8a4a30 78%,#0c0a0c 90%)}
+
+@media (max-width:820px),(max-aspect-ratio:9/10){.nogl .sg{position:absolute;right:50%;top:calc(50svh + 44px);width:230px;transform:translateX(50%)}.nogl #flood{padding-top:300px}.nogl h1.sr{max-width:none}.nogl .pin{min-height:52vh}}
+.mac[data-c=play] .slot{touch-action:none}
+
+@media (max-height:520px) and (min-width:821px){.pin{padding-top:70px}h2{font-size:min(var(--fs,60px),13vh)}.cap p{font-size:15px;line-height:1.36;margin-top:10px}.touch{margin-top:12px}#hero .cap p{margin-bottom:12px;max-width:44ch}#join .cap>p:not(#msg){display:none}#join h2{font-size:30px}.join{margin-top:14px}footer{bottom:8px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#join">Skip to early access</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#hero" aria-label="Brim, back to dawn">
+    <svg viewBox="0 0 92 30" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17.5a7 7 0 1 0 7-7 7 7 0 0 0-7 7"/><path d="M27 27V13.5M27 20.5c0-4.6 3-7 7-7"/><path d="M43 13.5V27"/><path d="M53 27V13.5M53 20a6.5 6.5 0 0 1 13 0v7M66 20a6.5 6.5 0 0 1 13 0v7"/><path id="lid" d="M39.5 4.600h7" stroke-width="3.6"/></svg>
+  </a>
+  <button class="clock" id="clock" data-glass="r20 b.3" aria-expanded="false" aria-controls="hours"><i aria-hidden="true"></i><span id="now">5:52 am</span></button>
+  <a class="cta" href="#join" data-glass="r20 b.3">Join early access</a>
+  <nav class="hours" id="hours" aria-label="Hours of the day" data-glass="r24 b.8 t.42"></nav>
+</header>
+
+<main>
+  <section class="sc" id="hero" style="--h:135vh" data-t="Dawn"><div class="pin">
+    <h1 class="sr">Your day only holds so much.</h1>
+    <div class="cap"><p>Brim is a day planner for Mac and iPhone. It shows you what fits today, and what never did.</p><a class="btn solid" href="#join">Join early access</a></div>
+    <div class="cue" aria-hidden="true"><i></i>Scroll to start the day</div>
+  </div></section>
+
+  <section class="sc" id="flood" style="--h:210vh;--wd:44;--wg:840;--fs:clamp(64px,10.6vw,176px);--fsm:clamp(60px,20vw,110px);--ls:-.012em" data-t="The list"><div class="pin bl"><div class="cap" style="max-width:min(640px,46vw)">
+    <h2>A list never says no.</h2>
+    <p>It will take thirteen hours of plans for an eight and a half hour day. Pour the same list into glass and you find out before breakfast.</p>
+  </div></div></section>
+
+  <section class="sc" id="choose" style="--h:290vh;--wd:62;--wg:780;--fsm:clamp(40px,12vw,56px)" data-t="A hard choice"><div class="pin tl" data-side="mac"><div class="cap narrow">
+    <h2>Choose now, not at six.</h2>
+    <p>Whatever spills over the brim gets one of three answers. Move it, shorten it or decline it.</p>
+    <div class="touch"><b></b>Pick an answer for each one</div>
+  </div></div></section>
+
+  <section class="sc" id="inside" style="--h:360vh;--wd:80;--wg:700;--fsm:clamp(38px,11vw,54px)" data-t="Your best hours"><div class="pin ml"><div class="cap beats">
+    <div class="on"><h2>Deep work sinks.</h2><p>Thinking is the heaviest thing you do. In Brim it settles low in the glass, into your best hours.</p></div>
+    <div><h2>Small things fizz.</h2><p>Replies and expenses ride near the top, for when your focus is spent.</p></div>
+    <div><h2>The waterline is when you’re done.</h2><p>Height is time. Where the liquid stops, so do you.</p></div>
+  </div></div></section>
+
+  <section class="sc" id="overrun" style="--h:240vh;--wd:96;--wg:640;--fs:clamp(42px,5.300vw,88px);--fsm:clamp(34px,10vw,50px)" data-t="It runs long"><div class="pin mr"><div class="cap" style="max-width:min(520px,38vw)">
+    <h2>The meeting ran long. The day made room.</h2>
+    <p>Meetings are solid glass. When one grows, everything above it rises, and your finish time moves with it.</p>
+    <div class="touch"><b></b>Drag the top of the meeting</div>
+  </div></div></section>
+
+  <section class="sc" id="freeze" style="--h:240vh;--wd:108;--wg:580;--fs:clamp(42px,5.200vw,88px);--fsm:clamp(34px,10.200vw,50px)" data-t="Focus, frozen"><div class="pin ml"><div class="cap" style="max-width:min(520px,38vw)">
+    <h2>Freeze it, and nothing pours in.</h2>
+    <p>Turn focus time to ice. New requests can land on top of it. They can’t get into it.</p>
+    <div class="touch"><b></b>Press and hold the deep blue</div>
+  </div></div></section>
+
+  <section class="sc" id="graceful" style="--h:270vh;--wd:118;--wg:530;--fs:clamp(40px,4.700vw,80px);--fsm:clamp(32px,9.200vw,48px)" data-t="A graceful no"><div class="pin tl"><div class="cap" style="max-width:min(620px,48vw)">
+    <h2>They see how full. Never what’s inside.</h2>
+    <p>Your team gets a level, not a calendar. A no can be quick, kind and true.</p>
+  </div></div></section>
+
+  <section class="sc" id="yours" style="--h:260vh;--wd:124;--wg:500;--fs:clamp(30px,2.900vw,48px);--fsm:30px" data-t="Your turn"><div class="pin tl" data-side="mac"><div class="cap narrow">
+    <h2>Now pour tomorrow.</h2>
+    <p id="how">Catch it on iPhone, shape it on Mac. Drag a task out to spill it, hold to freeze it, pull a meeting to stretch it.</p>
+  </div></div></section>
+
+  <section class="sc" id="done" style="--h:190vh" data-t="On time"><div class="pin bl"><div class="cap">
+    <h2 class="sr">5:25. Done.</h2>
+    <p style="font-size:clamp(19px,1.700vw,25px);max-width:27ch">Everything in the glass got its hour. Nothing followed you home.</p>
+  </div></div></section>
+
+  <section class="sc" id="marble" style="--h:250vh;--wd:138;--wg:360;--fs:clamp(38px,4.600vw,78px);--fsm:clamp(32px,9.400vw,48px)" data-t="Today, kept"><div class="pin ml"><div class="cap" style="max-width:min(480px,34vw)">
+    <h2>Today cools into a marble.</h2>
+    <p>The blue is your deep work. The red is everything steady. The yellow is the small stuff that fizzed.</p>
+  </div></div></section>
+
+  <section class="sc" id="year" style="--h:300vh;--wd:148;--wg:300;--fs:clamp(38px,5.200vw,92px);--fsm:clamp(32px,9.600vw,50px)" data-t="A year"><div class="pin bc"><div class="cap" style="max-width:min(1000px,92vw)">
+    <h2>And a year becomes this.</h2>
+  </div></div></section>
+
+  <section class="sc" id="join" style="--h:130vh;--wd:150;--wg:300;--fs:clamp(34px,4.300vw,76px);--fsm:clamp(31px,9.200vw,56px)" data-t="Tomorrow"><div class="pin bc"><div class="cap">
+    <h2>Tomorrow is still empty.</h2>
+    <p style="margin-inline:auto;max-width:44ch">Brim is in the making for Mac and iPhone. Leave your email and you’ll be among the first to fill a glass.</p>
+    <form class="join" id="form" data-glass="r33 b.75" novalidate><label class="sr" for="email">Email address</label><input id="email" type="email" name="email" autocomplete="email" placeholder="you@work.com" required aria-describedby="msg"><button type="submit">Join early access</button></form>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </div><footer><span>Brim</span><a href="#hero">Back to dawn</a></footer></div></section>
+</main>
+
+<div id="pins">
+  <div class="tag wl" id="wl" data-glass="r19 b.35"></div>
+  <button class="grab" id="grab" role="slider" aria-label="Client review length" aria-valuemin="30" aria-valuemax="120" aria-valuenow="60"><i data-glass="r7 b.1 t.5"></i></button>
+  <button id="frz" aria-label="Hold to freeze focus time"><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="42"/><circle class="pr" cx="46" cy="46" r="42"/></svg></button>
+  <div class="tag" id="seen"></div>
+</div>
+
+<div class="sg" aria-hidden="true"></div>
+<div id="stage">
+  <section class="mac" id="mac" aria-label="Brim for Mac, interactive demo" data-c="choose">
+    <div class="side" data-glass="r19 b.9 t.34" data-in="mac">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <nav aria-label="Brim sections"><button aria-current="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 1.500v10a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3v-10"/><path d="M3.5 7h9"/></svg><span id="sd">Today</span><em id="sdt"></em></button><div class="nv" id="tmr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 1.500v10a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3v-10"/></svg><span id="sn">Friday</span><em id="fri"></em></div><button data-to="year"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="9.5" r="3"/><circle cx="11.5" cy="10" r="2.5"/><path d="M1 14h14"/></svg>Shelf</button><button data-to="graceful"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4v7.500a1.5 1.5 0 0 0 1.5 1.500h1A1.5 1.5 0 0 0 6 11.500V4M10 4v7.500a1.5 1.5 0 0 0 1.5 1.500h1a1.5 1.5 0 0 0 1.5-1.500V4M2 9h4M10 6.500h4"/></svg>Team</button></nav>
+      <h4>In this glass</h4>
+      <ul class="kinds"><li><i class="sw d"></i>Deep<em id="k0"></em></li><li><i class="sw s"></i>Steady<em id="k1"></em></li><li><i class="sw m"></i>Small<em id="k2"></em></li><li><i class="sw g"></i>Meetings<em id="k3"></em></li></ul>
+      <div class="me"><i aria-hidden="true">AK</i><span>Team sees <b id="pct" style="font-weight:640">100% full</b></span></div>
+    </div>
+    <div class="dayhd thru"><div><h3 id="mt">Thursday</h3><p id="ms" aria-live="polite"></p></div><div class="tools"><div class="cap36" data-glass="r17 b.4 t.4" data-in="mac"><button id="undo" aria-label="Start this day again"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 7.500a5.2 5.2 0 1 1 1.2 4.300M3 3.500v4h4"/></svg></button><button id="add" aria-label="Pour in a 30 minute task"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div></div>
+    <div class="axis thru" id="axis" aria-hidden="true"></div>
+    <div class="slot" id="slot"></div>
+    <div class="mgrab" id="mgrab" role="slider" tabindex="0" aria-label="Client review length" aria-valuemin="30" aria-valuemax="120"><i></i></div>
+    <div class="lvl" id="lvl"></div>
+    <div class="insp" id="insp"></div>
+  </section>
+
+  <section class="phone" id="phone" aria-label="Brim for iPhone, interactive demo" data-mode="ask"><div class="scr">
+    <div class="phd"><small id="pd">Thursday</small><strong id="pt"></strong></div>
+    <canvas id="mini" aria-hidden="true"></canvas>
+    <form class="pour lg" id="pour"><div class="in"><input id="what" aria-label="What needs doing" placeholder="Pour something in" autocomplete="off" maxlength="40" enterkeyhint="done"><button class="go" aria-label="Pour it in"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button></div>
+      <div class="chips" id="mins" role="group" aria-label="Time needed"></div><div class="chips" id="kinds" role="group" aria-label="Kind of work"></div><div class="lk" id="lk" aria-live="polite"></div></form>
+    <div class="ask lg" id="ask"><div class="q"><div class="who"><i aria-hidden="true">TO</i><div><b>Tom</b><span>Got 30 min before five?</span></div></div><p class="why">Your glass has room for 5 minutes. Saying yes means finishing at 5:55.</p><button class="pri" id="no">Offer Friday at 10</button><button id="yes">Squeeze it in</button></div><div class="sent"><b id="sb"></b><p id="sp"></p></div></div>
+    <div class="stat" aria-hidden="true"><span id="pn">3:20</span><svg viewBox="0 0 66 13" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.5" width="3" height="7.5" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><rect x="38.5" y=".600" width="23" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="40.2" y="2.3" width="16" height="8.4" rx="2.3"/><rect x="63" y="4.5" width="1.6" height="4" rx=".8" opacity=".5"/></svg></div>
+    <div class="isl" aria-hidden="true"><i id="il"></i><span id="ie"></span></div><div class="home" aria-hidden="true"></div>
+  </div></section>
+</div>
+<noscript><style>#gl,#pins,#stage{display:none}</style></noscript>
+
+<script>
+'use strict';
+/* ------------------------------------------------------------------
+   1. FLUID
+   A 2D position-based fluid. One unit = the inner width of the glass.
+   y = 0 is the floor of the glass (9:00), y = 1.5 is the brim (5:30).
+   ------------------------------------------------------------------ */
+const V = { W: 1, H: 1.5, TH: .045, DZ: .17, BASE: .11, R: .11 };      // the vessel
+const DOM = { x0: -1.2, y0: -.15, x1: 1.2, y1: 2.65 };                  // simulated space
+const KIND = { deep: 0, steady: 1, small: 2 };
+const MASS = [1.0, .62, .3];                                            // deep work is heaviest
+
+class Fluid {
+  constructor(max, d) {
+    this.max = max; this.d = d; this.h = d * 2.4; this.n = 0;
+    const F = () => new Float32Array(max);
+    this.x = F(); this.y = F(); this.px = F(); this.py = F(); this.vx = F(); this.vy = F();
+    this.lam = F(); this.rho = F(); this.nx = F(); this.ny = F(); this.mix = F(); this.cnt = F();
+    this.c0 = F(); this.c1 = F(); this.c2 = F();        // colour weights, eased toward kind
+    this.w = F(); this.wT = F(); this.ice = F(); this.iceT = F(); this.hi = F();
+    this.kind = new Uint8Array(max); this.task = new Int16Array(max); this.fate = new Uint8Array(max);
+    this.pi = new Int32Array(max * 26); this.pj = new Int32Array(max * 26); this.pr = new Float32Array(max * 26); this.np = 0;
+    this.gw = Math.ceil((DOM.x1 - DOM.x0 + .4) / this.h) + 2; this.gh = Math.ceil((DOM.y1 - DOM.y0 + .8) / this.h) + 2;
+    this.head = new Int32Array(this.gw * this.gh + 1); this.next = new Int32Array(max); this.cell = new Int32Array(max);
+    this.rank = new Float32Array(64); this.shade = new Float32Array(max);
+    this.blocks = []; this.holds = new Map(); this.stir = { x: 0, y: 0, vx: 0, vy: 0, r: .16, on: 0 };
+    this.g = 4.6; this.visc = .2; this.energy = 0; this.level = 0; this.bubbles = [];
+    // rest density measured on a hexagonal lattice, so the glass holds the right volume
+    const h = this.h, h2 = h * h, hx = d, hy = d * .866; let r0 = 0;
+    this.P = 4 / (Math.PI * Math.pow(h, 8)); this.S = -30 / (Math.PI * Math.pow(h, 5));
+    for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) {
+      const X = a * hx + (b & 1 ? hx / 2 : 0), Y = b * hy, q = X * X + Y * Y; if (q < h2) r0 += this.P * Math.pow(h2 - q, 3);
+    }
+    this.rho0 = r0; this.area = hx * hy * .975; this.wq = Math.pow(h2 - .06 * h2, 3) * this.P;
+  }
+  add(x, y, vx, vy, kind, task) {
+    if (this.n >= this.max) return -1; const i = this.n++;
+    this.x[i] = this.px[i] = x; this.y[i] = this.py[i] = y; this.vx[i] = vx; this.vy[i] = vy;
+    this.kind[i] = kind; this.task[i] = task; this.c0[i] = kind === 0 ? 1 : 0; this.c1[i] = kind === 1 ? 1 : 0; this.c2[i] = kind === 2 ? 1 : 0;
+    this.w[i] = 1; this.wT[i] = 1; this.ice[i] = 0; this.iceT[i] = 0; this.hi[i] = 0; this.fate[i] = 0; return i;
+  }
+  kill(i) {
+    const l = --this.n; if (i === l) return;
+    for (const k of ['x', 'y', 'px', 'py', 'vx', 'vy', 'c0', 'c1', 'c2', 'w', 'wT', 'ice', 'iceT', 'hi', 'kind', 'task', 'fate']) this[k][i] = this[k][l];
+  }
+  // a task enters as one drop whose area is its time
+  drop(n, x, y, kind, task, vy = -1.1) {
+    // laid down in even rings, so a fresh drop has a clean round edge at any size
+    const R = Math.sqrt(n * this.area / Math.PI) * 1.02, K = Math.max(1, Math.round(Math.sqrt(n / Math.PI))); let done = 0;
+    for (let j = 1; j <= K; j++) {
+      const upto = Math.round(n * j * j / (K * K)), m = upto - done, r = R * (j - .5) / K, o = Math.random() * 6.28; done = upto;
+      for (let c = 0; c < m; c++) { const a = o + c / m * Math.PI * 2; this.add(x + r * Math.cos(a), y + r * Math.sin(a), (Math.random() - .5) * .04, vy, kind, task); }
+    }
+    return R;
+  }
+  collide(i) {
+    const x = this.px, y = this.py, r = this.d * .5; let X = x[i], Y = y[i];
+    const wallIn = .5 - r, wallOut = .5 + V.TH + r, lip = V.H;
+    if (Y < lip) {
+      if (Math.abs(this.x[i]) < .5 + V.TH * .5 || (this.y[i] >= lip && Math.abs(X) < .5 + V.TH * .5)) {
+        if (X > wallIn) X = wallIn; else if (X < -wallIn) X = -wallIn;
+        if (Y < r) Y = r;
+        const R = V.R, cx = .5 - R; const ax = Math.abs(X);
+        if (ax > cx && Y < R) { const dx = ax - cx, dy = Y - R, l = Math.hypot(dx, dy), m = R - r; if (l > m) { const k = m / l; X = Math.sign(X) * (cx + dx * k); Y = R + dy * k; } }
+      } else {
+        if (X > 0 && X < wallOut) X = wallOut; else if (X < 0 && X > -wallOut) X = -wallOut;
+        const f = -V.BASE + r * .4; if (Y < f) Y = f;
+      }
+    } else if (Y < lip + r * .8) {                                          // the rounded lip
+      const ax = Math.abs(X), c = .5 + V.TH * .5; if (ax > .5 - r * .3 && ax < .5 + V.TH + r * .3) { Y = lip + r * .8; X += Math.sign(X) * (ax - c) * .06; }
+    }
+    const B = this.blocks;
+    for (let b = 0; b < B.length; b++) {
+      const k = B[b]; if (k.y1 - k.y0 < .004) continue;
+      if (X > k.x0 - r && X < k.x1 + r && Y > k.y0 - r && Y < k.y1 + r) {
+        const l = k.x0 <= -.49 ? 9 : X - k.x0 + r, rt = k.x1 >= .49 ? 9 : k.x1 + r - X, dn = Y - k.y0 + r, up = k.y1 + r - Y;
+        const m = Math.min(l, rt, dn, up); if (m === up) Y = k.y1 + r; else if (m === dn) Y = k.y0 - r; else if (m === l) X = k.x0 - r; else X = k.x1 + r;
+      }
+    }
+    x[i] = X; y[i] = Y;
+  }
+  pairs() {
+    const { n, h, gw, gh, head, next, cell, px, py, pi, pj, pr } = this, h2 = h * h, ox = DOM.x0 - .2, oy = DOM.y0 - .2, ih = 1 / h; head.fill(-1);
+    for (let i = 0; i < n; i++) {
+      let cx = ((px[i] - ox) * ih) | 0, cy = ((py[i] - oy) * ih) | 0; cx = cx < 0 ? 0 : cx >= gw ? gw - 1 : cx; cy = cy < 0 ? 0 : cy >= gh ? gh - 1 : cy;
+      const c = cy * gw + cx; cell[i] = c; next[i] = head[c]; head[c] = i;
+    }
+    let m = 0; const cap = pi.length - 1;
+    for (let i = 0; i < n; i++) {
+      const X = px[i], Y = py[i], c = cell[i];
+      for (let j = next[i]; j >= 0; j = next[j]) { const a = X - px[j], b = Y - py[j], q = a * a + b * b; if (q < h2 && m < cap) { pi[m] = i; pj[m] = j; pr[m++] = Math.sqrt(q) + 1e-6; } }
+      const cx = c % gw, cy = (c / gw) | 0;
+      for (let k = 0; k < 4; k++) {
+        const nx = cx + (k === 0 ? 1 : k - 2), ny = cy + (k === 0 ? 0 : 1); if (nx < 0 || nx >= gw || ny >= gh) continue;
+        for (let j = head[ny * gw + nx]; j >= 0; j = next[j]) { const a = X - px[j], b = Y - py[j], q = a * a + b * b; if (q < h2 && m < cap) { pi[m] = i; pj[m] = j; pr[m++] = Math.sqrt(q) + 1e-6; } }
+      }
+    }
+    this.np = m;
+  }
+  step(dt) {
+    const { x, y, px, py, vx, vy, lam, rho, nx, ny, mix, cnt, kind, task, pi, pj, pr, ice, w, h, d } = this, n = this.n, h2 = h * h;
+    const V2 = 3.4, holds = this.holds, st = this.stir;
+    // forces from the previous neighbour set: buoyancy between kinds, cohesion within them
+    for (let i = 0; i < n; i++) {
+      const c = cnt[i] > 0 ? mix[i] / cnt[i] : MASS[kind[i]], bu = Math.max(-1.15, Math.min(1.15, (MASS[kind[i]] - c) * 3.1));
+      let ax = nx[i], ay = -this.g * (1 + bu) + ny[i];
+      const H = holds.get(task[i]);
+      if (H) {
+        const dx = H.x - x[i], dy = H.y - y[i], l = Math.hypot(dx, dy) + 1e-5, R = H.R, pull = Math.min(1, l / R);
+        ax = dx / l * pull * 46 - vx[i] * 7 + (H.vx || 0) * 6; ay = dy / l * pull * 46 - vy[i] * 7 + (H.vy || 0) * 6;
+      }
+      if (this.fate[i] === 2) { ay = 1.6 + Math.sin(i * 1.7 + y[i] * 9) * .6; ax = Math.sin(i + y[i] * 7) * 1.5; }  // evaporating
+      if (st.on > 0) { const dx = x[i] - st.x, dy = y[i] - st.y, q = dx * dx + dy * dy, R = st.r; if (q < R * R) { const f = (1 - q / (R * R)) * 9 * st.on; ax += (st.vx - vx[i]) * f; ay += (st.vy - vy[i]) * f; } }
+      vx[i] += ax * dt; vy[i] += ay * dt;
+      const s = Math.hypot(vx[i], vy[i]); if (s > V2) { vx[i] *= V2 / s; vy[i] *= V2 / s; }
+      if (ice[i] > .5) { vx[i] = vy[i] = 0; px[i] = x[i]; py[i] = y[i]; } else { px[i] = x[i] + vx[i] * dt; py[i] = y[i] + vy[i] * dt; }
+    }
+    this.pairs(); const m = this.np, P = this.P, S = this.S, r0 = this.rho0, wq = this.wq;
+    const it = 4, gsx = this._gx || (this._gx = new Float32Array(this.max)), gsy = this._gy || (this._gy = new Float32Array(this.max)), gs2 = this._g2 || (this._g2 = new Float32Array(this.max));
+    for (let k = 0; k < it; k++) {
+      const self = P * h2 * h2 * h2;
+      for (let i = 0; i < n; i++) { rho[i] = self; gsx[i] = gsy[i] = gs2[i] = 0; }
+      for (let q = 0; q < m; q++) {
+        const i = pi[q], j = pj[q], dx = px[i] - px[j], dy = py[i] - py[j], r2 = dx * dx + dy * dy; if (r2 >= h2) { pr[q] = -1; continue; }
+        const r = Math.sqrt(r2) + 1e-6, a = h2 - r2, W = P * a * a * a, g = S * (h - r) * (h - r) / r / r0; pr[q] = r;
+        rho[i] += W; rho[j] += W; const gx = g * dx, gy = g * dy; gsx[i] += gx; gsy[i] += gy; gsx[j] -= gx; gsy[j] -= gy; const g2 = gx * gx + gy * gy; gs2[i] += g2; gs2[j] += g2;
+      }
+      for (let i = 0; i < n; i++) { let C = rho[i] / r0 - 1; if (C < 0) C = 0; lam[i] = -C / (gsx[i] * gsx[i] + gsy[i] * gsy[i] + gs2[i] + 14); }
+      gsx.fill(0, 0, n); gsy.fill(0, 0, n);
+      for (let q = 0; q < m; q++) {
+        const r = pr[q]; if (r < 0) continue; const i = pi[q], j = pj[q], a = h2 - r * r, W = P * a * a * a, t = W / wq, sc = -1.3e-4 * t * t * t * t;
+        const g = (lam[i] + lam[j] + sc) * S * (h - r) * (h - r) / r / r0, dx = (px[i] - px[j]) * g, dy = (py[i] - py[j]) * g;
+        const wi = ice[i] > .5 ? 0 : ice[j] > .5 ? 2 : 1, wj = ice[j] > .5 ? 0 : ice[i] > .5 ? 2 : 1;
+        gsx[i] += dx * wi; gsy[i] += dy * wi; gsx[j] -= dx * wj; gsy[j] -= dy * wj;
+      }
+      const lim = d * .4;
+      for (let i = 0; i < n; i++) {
+        if (ice[i] > .5) continue; let a = gsx[i], b = gsy[i]; const l = Math.hypot(a, b); if (l > lim) { a *= lim / l; b *= lim / l; }
+        px[i] += a; py[i] += b; if (!holds.has(task[i])) this.collide(i);
+      }
+    }
+    // velocities, viscosity, and the neighbour sums used next step
+    const idt = 1 / dt; let E = 0;
+    for (let i = 0; i < n; i++) {
+      if (ice[i] > .5) { vx[i] = vy[i] = 0; } else {
+        let a = (px[i] - x[i]) * idt, b = (py[i] - y[i]) * idt; const s = a * a + b * b; E += s;
+        const u = s < .05 ? s / .05 : 1, calm = .72 + .2785 * u * (2 - u); vx[i] = a * calm; vy[i] = b * calm; x[i] = px[i]; y[i] = py[i];
+      }
+      nx[i] = ny[i] = 0; mix[i] = cnt[i] = 0; gsx[i] = gsy[i] = 0;
+    }
+    const vs = this.visc, co = 6;
+    for (let q = 0; q < m; q++) {
+      const r = pr[q]; if (r < 0) continue; const i = pi[q], j = pj[q], t = 1 - r / h, W = t * t * 1.4, dx = x[i] - x[j], dy = y[i] - y[j];
+      const dvx = (vx[j] - vx[i]) * W * vs, dvy = (vy[j] - vy[i]) * W * vs; gsx[i] += dvx; gsy[i] += dvy; gsx[j] -= dvx; gsy[j] -= dvy;
+      mix[i] += MASS[kind[j]] * t; cnt[i] += t; mix[j] += MASS[kind[i]] * t; cnt[j] += t;
+      // strata: a heavier (or earlier) task above a lighter one trades places with it, so layers become the schedule
+      if (task[i] !== task[j] && Math.abs(dy) > r * .55 && ice[i] < .1 && ice[j] < .1) {
+        const up = dy > 0 ? i : j, dnn = dy > 0 ? j : i;
+        if (this.rank[task[up]] < this.rank[task[dnn]] && Math.random() < .02 && !holds.has(task[up]) && !holds.has(task[dnn]) && this.fate[up] === 0 && this.fate[dnn] === 0) {
+          const k = kind[up]; kind[up] = kind[dnn]; kind[dnn] = k; const u = task[up]; task[up] = task[dnn]; task[dnn] = u; const v = this.hi[up]; this.hi[up] = this.hi[dnn]; this.hi[dnn] = v;
+        }
+      }
+      const same = kind[i] === kind[j], f = (same ? -co : co * .35) * t * (1 - t) / r * d * (task[i] === task[j] ? 1.5 : 1) * 4; nx[i] += f * dx; ny[i] += f * dy; nx[j] -= f * dx; ny[j] -= f * dy;
+    }
+    for (let i = 0; i < n; i++) { vx[i] += gsx[i]; vy[i] += gsy[i]; }
+    this.energy = n ? E / n : 0;
+    // slow separation: calm liquid that is out of order drifts to its own stratum
+    for (let k = 0; k < 14 && n > 1; k++) {
+      let a = (Math.random() * n) | 0, b = (Math.random() * n) | 0; if (task[a] === task[b]) continue; if (y[a] < y[b]) { const c = a; a = b; b = c; }
+      if (this.rank[task[a]] >= this.rank[task[b]] || y[a] - y[b] < d * .6 || Math.abs(x[a]) > .5 || Math.abs(x[b]) > .5 || y[a] > this.level + .03) continue;
+      if (vx[a] * vx[a] + vy[a] * vy[a] > .05 || vx[b] * vx[b] + vy[b] * vy[b] > .05 || ice[a] > .05 || ice[b] > .05 || this.fate[a] || this.fate[b] || holds.has(task[a]) || holds.has(task[b])) continue;
+      const kk = kind[a]; kind[a] = kind[b]; kind[b] = kk; const u = task[a]; task[a] = task[b]; task[b] = u;
+    }
+    // spilled liquid thins out on the floor; eased attributes
+    for (let i = n - 1; i >= 0; i--) {
+      const out = Math.abs(x[i]) > .53 && y[i] < 1.4; if (out && y[i] < -.02 && !holds.has(task[i])) { this.wT[i] = 0; vx[i] *= .985; }
+      if (Math.abs(x[i]) > 1.24 || y[i] > 3) { this.wT[i] = 0; w[i] -= dt * 4; }
+      w[i] += Math.sign(this.wT[i] - w[i]) * Math.min(Math.abs(this.wT[i] - w[i]), dt * (this.fate[i] === 2 ? .9 : this.wT[i] > 0 ? 3.2 : .7));
+      if (w[i] <= 0.002) { this.kill(i); continue; }
+      const k = kind[i], e = 1 - Math.exp(-dt * 5); this.c0[i] += ((k === 0 ? 1 : 0) - this.c0[i]) * e; this.c1[i] += ((k === 1 ? 1 : 0) - this.c1[i]) * e; this.c2[i] += ((k === 2 ? 1 : 0) - this.c2[i]) * e;
+      ice[i] += Math.sign(this.iceT[i] - ice[i]) * Math.min(Math.abs(this.iceT[i] - ice[i]), dt * 1.9);
+    }
+    this.fizz(dt);
+  }
+  // tiny bubbles born in the small chores, rising to the surface
+  fizz(dt) {
+    const B = this.bubbles; if (B.length < 70 && Math.random() < dt * 60 && this.n) {
+      const i = (Math.random() * this.n) | 0; if (this.kind[i] === 2 && Math.abs(this.x[i]) < .48 && this.y[i] < this.level && this.ice[i] < .1 && this.w[i] > .9) B.push({ x: this.x[i], y: this.y[i] - .01, r: .003 + Math.random() * .0062, s: Math.random() * 9, z: (Math.random() - .5) * .28 });
+    }
+    for (let i = B.length - 1; i >= 0; i--) { const b = B[i]; b.y += dt * (.05 + b.r * 9); b.x += Math.sin(b.y * 40 + b.s) * dt * .02; if (b.y > this.level - .008 || Math.abs(b.x) > .485) B.splice(i, 1); }
+  }
+  // the waterline: the height below which the glass is actually full
+  measure() {
+    const bins = this._b || (this._b = new Float32Array(200)); bins.fill(0); const n = this.n;
+    for (let i = 0; i < n; i++) if (Math.abs(this.x[i]) < .5 && this.w[i] > .5 && this.y[i] < 1.98 && !(this.y[i] > 1.5 && this.vy[i] < -.6) && !this.holds.has(this.task[i]) && this.fate[i] !== 2) bins[(this.y[i] * 100) | 0]++;
+    let top = 0; const per = .01 / this.area; let acc = 0;
+    for (let k = 199; k >= 0; k--) { acc = bins[k] + (bins[k + 1] || 0) + (bins[k + 2] || 0); if (acc > per * 3 * .3) { top = (k + 2.2) / 100; break; } }
+    this.level += (top - this.level) * .12; return this.level;
+  }
+  // lay a day out already settled (deep links, reduced motion)
+  settle(list, perMin) {
+    this.n = 0; const d = this.d, r = d * .5; const order = [...list].sort((a, b) => a.kind - b.kind); let q = []; for (const t of order) for (let k = Math.round(t.min * perMin); k > 0; k--) q.push(t);
+    let c = 0, row = 0; for (let Y = r; Y < V.H + .4 && c < q.length; Y += d * .866, row++) for (let X = -.5 + r + (row & 1 ? r : 0); X <= .5 - r && c < q.length; X += d) {
+      let ok = true; for (const b of this.blocks) if (X > b.x0 - r && X < b.x1 + r && Y > b.y0 - r && Y < b.y1 + r) ok = false;
+      const ax = Math.abs(X); if (ax > .5 - V.R && Y < V.R && Math.hypot(ax - .5 + V.R, Y - V.R) > V.R - r) ok = false;
+      if (ok) { const t = q[c++]; this.add(X, Y, 0, 0, t.kind, t.id); }
+    }
+    this.level = 0; for (let i = 0; i < 40; i++) this.measure();
+  }
+}
+
+/* ------------------------------------------------------------------
+   2. LIGHT AND GLASS
+   Raw WebGL2, no libraries. The scene is ray traced: every pixel that
+   touches the vessel refracts through glass, liquid, solid meetings and
+   back out again, with dispersion and absorption along the way.
+   ------------------------------------------------------------------ */
+const VS_FULL = `#version 300 es
+void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+
+/* particles -> smooth field. rgb: deep/steady/small, a: ice. second target: speed, highlight, shade */
+const VS_SPLAT = `#version 300 es
+layout(location=0) in vec4 aP; layout(location=1) in vec4 aC; layout(location=2) in vec4 aD;
+uniform vec4 uDom; uniform float uPt; out vec4 vC; out vec4 vD;
+void main(){ vec2 u=(aP.xy-uDom.xy)/(uDom.zw-uDom.xy); gl_Position=vec4(u*2.-1.,0.,1.); gl_PointSize=uPt*(.55+.45*aP.z); vC=aC*aP.z; vD=aD*aP.z; }`;
+const FS_SPLAT = `#version 300 es
+precision highp float; in vec4 vC; in vec4 vD; uniform float uNorm; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
+void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); if(r>1.) discard; float w=(1.-r); w*=w*w*uNorm; o0=vC*w; o1=vD*w; }`;
+const FS_BLUR = `#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uD; out vec4 o;
+void main(){ vec2 u=gl_FragCoord.xy/vec2(textureSize(uT,0)); o=texture(uT,u)*.375+(texture(uT,u+uD*1.2)+texture(uT,u-uD*1.2))*.3125; }`;
+
+const GL_COMMON = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform vec2 uRes,uPP; uniform vec3 uCam; uniform mat3 uBasis; uniform float uFoc,uTime;
+uniform vec3 uSun,uSunC,uSkyT,uSkyH,uGnd; uniform float uNight,uGlow,uDisc;
+const vec3 A_DEEP=vec3(11.5,8.2,3.1), A_STEADY=vec3(.55,5.4,6.6), A_SMALL=vec3(.22,1.25,5.0);
+const vec3 S_DEEP=vec3(.016,.085,.60), S_STEADY=vec3(.92,.125,.055), S_SMALL=vec3(.98,.58,.075);
+float h11(float n){ return fract(sin(n*127.1)*43758.5453); }
+float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec2 h22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+/* the sky as seen directly */
+vec3 skyB(vec3 d){
+  float y=clamp(d.y,-1.,1.); vec3 c=mix(uSkyH,uSkyT,pow(clamp(y*1.25+.02,0.,1.),.62));
+  float s=max(dot(d,uSun),0.); vec2 a=normalize(d.xz+1e-4),b=normalize(uSun.xz+1e-4); float az=max(dot(a,b),0.);
+  c+=uSunC*uGlow*(.10*pow(s,5.)+.16*pow(s,40.)+.055*pow(az,3.)*exp(-abs(y)*5.));
+  return c; }
+vec3 sky(vec3 d){ float s=max(dot(d,uSun),0.); vec3 w=uSunC*vec3(1.,.66,.40); return skyB(d)+uDisc*(w*smoothstep(.99872,.99898,s)*1.25+w*(.34*pow(s,300.)+.13*pow(s,30.))); }
+float flags(vec3 d){ float az=abs(atan(d.x,-d.z)); return 1.-(1.-.55*uNight)*(.62*smoothstep(.52,.72,az)*smoothstep(1.25,1.0,az)+.40*smoothstep(1.75,1.95,az)*smoothstep(2.5,2.3,az))*smoothstep(.98,.7,abs(d.y)); }
+/* the sky as glass sees it: the same light, plus tall window panels so edges read */
+vec3 envR(vec3 d){
+  vec3 c=sky(d)*flags(d); float az=atan(d.x,-d.z);
+  float p1=smoothstep(.16,.10,abs(az+1.45))*smoothstep(-.10,.05,d.y)*smoothstep(1.,.75,d.y);
+  float p2=smoothstep(.34,.28,abs(az-2.0))*smoothstep(-.05,.1,d.y)*smoothstep(.95,.7,d.y);
+  float p3=smoothstep(.55,.9,d.y);
+  vec3 w=mix(uSkyH,vec3(1.),.35)+uSunC*.35;
+  c+=w*(p1*1.25+p2*.6+p3*.45)*(1.-.72*uNight);
+  float s=max(dot(d,uSun),0.); c+=uSunC*(18.*pow(s,1400.)+1.1*pow(s,60.));
+  return c; }
+float fres(float c,float n1,float n2){ float r=(n1-n2)/(n1+n2); r*=r; float x=1.-clamp(c,0.,1.); float x2=x*x; return r+(1.-r)*x2*x2*x; }
+/* cat's-eye core: three twisted vanes, each as wide as that day's share of deep, steady and small work */
+vec4 core(vec3 p,vec3 w,float seed){
+  float tw=p.y*(2.2+h11(seed)*1.7)*(h11(seed+3.)>.5?1.:-1.)+seed*6.283+.45*sin(p.y*3.1+seed*11.);
+  float cs=cos(tw),sn=sin(tw); vec2 q=mat2(cs,-sn,sn,cs)*p.xz; vec3 col=vec3(0); float den=0.;
+  for(int k=0;k<3;k++){ float a=float(k)*2.0944; vec2 d=vec2(cos(a),sin(a)); float al=dot(q,d),ac=dot(q,vec2(-d.y,d.x)); float wk=k==0?w.x:k==1?w.y:w.z;
+    ac+=.13*sin(al*4.+p.y*2.4+seed*7.)*al; float th=.018+.115*wk; float e=exp(-ac*ac/(th*th)); float r=length(vec2(al,p.y));
+    e*=smoothstep(-.06,.06,al)*smoothstep(.86,.70,r)*step(.004,wk); float thd=.5+.5*sin(al*46.+p.y*7.+seed*5.); e*=.34+.66*thd*thd; vec3 s=k==0?S_DEEP:k==1?S_STEADY:S_SMALL; s=mix(s,vec3(1.),.03+.20*exp(-ac*ac/(th*th*.10))); col+=s*e; den+=e; }
+  return vec4(col/(den+1e-4),den); }
+/* a marble in unit-sphere space */
+vec3 marble(vec3 P,vec3 rd,vec3 w,float seed,int M,float lit){
+  vec3 n=P; float F=fres(-dot(rd,n),1.,1.5); vec3 refl=envR(reflect(rd,n)); vec3 d=refract(rd,n,1./1.5); float L=-2.*dot(P,d); float ds=L/float(M); const float jt=.5;
+  vec3 T=vec3(1.),C=vec3(0.); vec3 sun=normalize(uSun+vec3(0.,.35,.55));
+  for(int i=0;i<M;i++){ vec3 p=P+d*(float(i)+jt)*ds; vec4 c=core(p,w,seed); if(c.a>.004){ float shade=.42+.58*clamp(dot(normalize(p+1e-3),sun)*.6+.55,0.,1.); float a=1.-exp(-c.a*ds*9.5);
+      vec3 li=(uSunC*.75+uSkyH*.9+uSkyT*.45+lit*vec3(1.15,1.02,.92))*shade; C+=T*c.rgb*li*a; T*=1.-a*vec3(.93); } }
+  vec3 Q=P+d*L; vec3 o=refract(d,-Q,1.5); if(dot(o,o)<.01) o=reflect(d,-Q); vec3 bk=envR(o); bk=mix(bk,vec3(dot(bk,vec3(.3,.6,.1))),.15)*vec3(.95,.985,1.); vec3 av=(S_DEEP*w.x+S_STEADY*w.y+S_SMALL*w.z)/(w.x+w.y+w.z+.25); bk+=av*lit*.34*(1.-.4*dot(P,vec3(0.,1.,0.)));
+  float foc=pow(max(dot(d,uSun),0.),7.); C+=T*(bk*.92+uSunC*foc*1.1);
+  vec3 r=reflect(rd,n); vec3 wd=normalize(vec3(-.52,.58,.63)),wu=normalize(cross(vec3(0.,1.,0.),wd)),wv=cross(wd,wu); float wz=dot(r,wd); vec2 wp=vec2(dot(r,wu),dot(r,wv))/max(wz,.05); vec2 wa=abs(wp); float win=step(0.,wz)*smoothstep(.02,-.05,length(max(abs(wp-vec2(.02*wp.y,0.))-vec2(.07,.44),0.))-.06)*(.65+.5*wp.y); vec3 wl=(uSkyH*.4+vec3(.95,.93,.90)*(.35+.4*lit)+uSunC*.25); vec3 bs=normalize(vec3(.42,-.50,.40)); C+=T*uSunC*0.+av*pow(max(dot(P,bs),0.),9.)*(.6+lit*.7); return mix(C,refl,F)+wl*win*(.42+F)+wl*.06*pow(1.-max(-dot(rd,n),0.),4.); }
+`;
+
+const GL_VERT = GL_COMMON.replace('h21(gl_FragCoord.xy)', '.5');
+
+const FS_SCENE = GL_COMMON + `
+uniform sampler2D uF,uG,uLab,uTxt; uniform vec4 uDom; uniform vec4 uBlk[3]; uniform vec4 uBlkS[3];
+uniform float uLevel,uNow,uNowA,uMelt,uTeam,uIceT; uniform vec4 uWin; uniform vec3 uWinC; uniform float uWinA,uWinR;
+uniform vec4 uTR; uniform vec4 uTC; uniform float uTZ; uniform int uHQ; uniform vec4 uTeamL; uniform vec3 uMix; uniform float uGA; uniform float uEtch,uLabL,uTxtL,uLum; uniform vec3 uHold;
+out vec4 o;
+const float IW=.5,TH=.045,DZ=.17,TOP=1.5,BASE=.11; const float WZ=-.42;
+#define AIR 0
+#define LIQ 1
+#define GLS 2
+#define BLK 3
+float rr2(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+float sil(vec2 p){ return rr2(p-vec2(0.,(TOP-BASE)*.5),vec2(IW+TH,(TOP+BASE)*.5),p.y<.7?.15:.02); }
+float ext(float d,float z,float hz,float r){ vec2 w=vec2(d,abs(z)-hz)+r; return length(max(w,0.))+min(max(w.x,w.y),0.)-r; }
+float sdOut(vec3 p){ return ext(sil(p.xy),p.z,DZ+TH,.05); }
+float sdIn(vec3 p){ return ext(rr2(p.xy-vec2(0.,1.5),vec2(IW,1.5),.11),p.z,DZ,.035); }
+float sdG(vec3 p){ float a=sdOut(p),b=-sdIn(p),k=.02,h=max(k-abs(a-b),0.)/k; return max(a,b)+h*h*k*.25; }
+float sdB1(vec3 p,vec4 b){ vec2 c=(b.xy+b.zw)*.5,s=(b.zw-b.xy)*.5; float r=min(.03,s.y*.8); return ext(rr2(p.xy-c,s,r),p.z,DZ+.02,.012); }
+float b2(vec2 p,vec4 b){ vec2 s=(b.zw-b.xy)*.5; vec2 q=abs(p-(b.xy+b.zw)*.5)-s; float r=min(.03,s.y*.8); q+=r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+float sdB(vec3 p){ return ext(min(b2(p.xy,uBlk[0]),min(b2(p.xy,uBlk[1]),b2(p.xy,uBlk[2]))),p.z,DZ-.034,.024); }
+vec2 fuv(vec2 p){ return (p-uDom.xy)/(uDom.zw-uDom.xy); }
+bool inV(vec2 p){ return abs(p.x)<.51&&p.y>-.01&&p.y<TOP; }
+/* liquid in depth: full to the walls below the waterline, rounded into beads when free */
+float zprof(vec3 p){ float z=abs(p.z)/DZ; float free=inV(p.xy)?max(smoothstep(uLevel+.015,uLevel+.09,p.y),smoothstep(TOP,TOP+.07,p.y)):1.; float men=.34*exp(-(1.-z)*7.); return mix(-men,.56*z*z,free); }
+float men2(vec2 p){ return inV(p)?.26*exp(-(.5-abs(p.x))*34.)*step(p.y,min(uLevel+.10,TOP)):0.; }
+/* inside the bulk the field is flattened, so particle spacing never shows on a surface */
+float sat(float s){ return s<.55?s:.55+.27*tanh((s-.55)*5.); }
+float loose(vec2 p);
+/* spread-out liquid keeps a full body: drops stay deep in colour however far they stretch */
+float body(float s,float k){ return k>0.?mix(sat(s),.82*smoothstep(.14,.58,s),k):sat(s); }
+float liq(vec3 p){ if(abs(p.z)>DZ+.001) return -1.; float k=loose(p.xy); vec3 w=textureLod(uF,fuv(p.xy),1.6*k).rgb; float s=body(w.r+w.g+w.b,k); return s*(1.+men2(p.xy))-.46-zprof(p); }
+float DG,DB,DL; vec4 GW;
+int med(vec3 p){ DB=1.; DL=-1.; vec3 k=vec3(.5-abs(p.x),p.y,DZ-abs(p.z)); float c=min(k.x,min(k.y,k.z)); if(c>.036&&(k.x>.12||k.y>.12)) DG=c; else { DG=sdG(p); if(DG<0.) return GLS; } DB=sdB(p); if(DB<0.) return BLK; if(abs(p.z)>DZ+.001) return AIR; float lk=loose(p.xy); GW=textureLod(uF,fuv(p.xy),1.6*lk); float s=GW.r+GW.g+GW.b; if(s<.10) return AIR; DL=body(s,lk)*(1.+men2(p.xy))-.46-zprof(p); return DL>0.?LIQ:AIR; }
+vec3 nG(vec3 p){ const vec2 e=vec2(1,-1)*.0012; return normalize(e.xyy*sdG(p+e.xyy)+e.yyx*sdG(p+e.yyx)+e.yxy*sdG(p+e.yxy)+e.xxx*sdG(p+e.xxx)); }
+vec3 nB(vec3 p){ const vec2 e=vec2(1,-1)*.0012; return normalize(e.xyy*sdB(p+e.xyy)+e.yyx*sdB(p+e.yyx)+e.yxy*sdB(p+e.yxy)+e.xxx*sdB(p+e.xxx)); }
+/* loose liquid (falling, spilling) is smoothed harder, so a drop reads as one body */
+float loose(vec2 p){ if(p.y<TOP+.02&&abs(p.x)<.55) return 0.; return max(smoothstep(TOP+.02,TOP+.30,p.y),smoothstep(.55,.68,abs(p.x))); }
+vec3 bsp(vec2 u,float M){ vec2 sz=vec2(384.,448.)/exp2(M); vec2 x=u*sz-.5,f=fract(x); x-=f; vec2 f2=f*f,f3=f2*f; vec2 w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,w2=1.-w0-w1-w3; vec2 g0=w0+w1,g1=w2+w3,h0=(x-.5+w1/g0)/sz,h1=(x+1.5+w3/g1)/sz; return g0.y*(g0.x*textureLod(uF,h0,M).rgb+g1.x*textureLod(uF,vec2(h1.x,h0.y),M).rgb)+g1.y*(g0.x*textureLod(uF,vec2(h0.x,h1.y),M).rgb+g1.x*textureLod(uF,h1,M).rgb); }
+float lqs(vec3 p){ float k=loose(p.xy); vec3 w=bsp(fuv(p.xy),1.+k); float s=body(w.r+w.g+w.b,k); return s*(1.+men2(p.xy))-zprof(p); }
+vec3 nL(vec3 p){ float e=.012; vec3 g=vec3(lqs(p+vec3(e,0,0))-lqs(p-vec3(e,0,0)),lqs(p+vec3(0,e,0))-lqs(p-vec3(0,e,0)),0.); float z=clamp(p.z,-DZ+.012,DZ-.012); g.z=(zprof(vec3(p.xy,z-.008))-zprof(vec3(p.xy,z+.008)))*.6; return -normalize(g+vec3(0.,-1e-5,0.)); }
+vec3 mixW(vec3 w){ w=max(w,0.); w*=w; w*=w; return w/(w.r+w.g+w.b+1e-5); }
+vec3 absorb(vec3 m,float sh){ return (A_DEEP*m.r+A_STEADY*m.g+A_SMALL*m.b)*(.86+.34*sh); }
+/* moving light net, the kind that lies on the floor of a pool */
+float net(vec2 p,float t){ float c=0.; vec2 q=p; for(int i=0;i<3;i++){ float f=float(i); q+=vec2(sin(q.y*1.7+t*.7+f*2.1),cos(q.x*1.9-t*.6+f*1.3))*.42; c+=1./(.35+abs(sin(q.x*1.35+t*.3)*cos(q.y*1.2-t*.25))*7.5); } c/=3.; return c*c*.55; }
+/* sunlight that has been through the day before it reaches point g */
+float gSoft=1.;
+vec3 sunThrough(vec3 g){
+  if(uGA<.01||abs(uSun.z)<.02) return vec3(1.); float t=-g.z/uSun.z; if(t<0.) return vec3(1.); vec3 q=g+uSun*t; if(q.y>TOP+.6||abs(q.x)>1.4) return vec3(1.);
+  float bl=.003+t*.022*gSoft; float d=sil(q.xy); float in_=smoothstep(bl,-bl,d); float lod=clamp(log2(bl/.00625*1.3),0.,6.);
+  vec4 w=textureLod(uF,fuv(q.xy),lod); float s=w.r+w.g+w.b; float l=smoothstep(.25,.72,s); vec3 m=mixW(w.rgb); float path=min(2.*DZ/abs(uSun.z),.8);
+  vec3 tr=exp(-absorb(m,.3)*path*.62); float n=net(q.xy*vec2(5.2,4.4),uTime*.55)*exp(-t*.10); tr*=.55+n*1.55; tr=mix(tr,vec3(.9,.97,1.)*(.75+.4*n),smoothstep(.3,.8,w.a/(s+1e-3))*l);
+  vec3 c=mix(vec3(.86,.9,.92)*(1.+.10*n),tr,l);
+  for(int i=0;i<3;i++){ vec4 b=uBlk[i]; float e=rr2(q.xy-(b.xy+b.zw)*.5,(b.zw-b.xy)*.5,.025); float k=smoothstep(bl*1.4+.006,0.,abs(e))*step(-.52,q.x); c*=1.-.42*k; c=mix(c,vec3(.98,1.,1.02)*1.05,smoothstep(0.,-.03-bl,e)*.8*step(abs(q.x),.5)); }
+  float wall=smoothstep(TH*.5+bl,TH*.12,abs(d+TH*.5)); c*=1.-.55*wall; float hot=smoothstep(.016+bl,0.,abs(d+TH+.014)); c+=vec3(1.,.98,.94)*hot*1.05*step(q.y,TOP+.1)*exp(-t*.28);
+  float srf=smoothstep(.02+bl,0.,abs(q.y-uLevel))*step(abs(q.x),.5); c+=vec3(1.)*srf*.35;
+  vec3 res=mix(vec3(1.),c,in_*(1.-.55*smoothstep(1.5,8.,t)));
+  float hx=smoothstep(bl*.5,-bl*.5,-(s-.5)*.05)*(1.-in_); if(s>.2) res=mix(res,tr,(1.-in_)*l*.9);
+  return mix(vec3(1.),res,uGA*(1.-smoothstep(.05,.5,uMelt))); }
+/* frosted neighbours: how full, never what's inside */
+vec4 team(vec3 ro,vec3 rd,float tmax){
+  vec4 acc=vec4(0.); float z=-1.55; float t=(z-ro.z)/rd.z; if(t<0.||t>tmax) return acc; vec3 q=ro+rd*t;
+  for(int i=0;i<4;i++){ float cx=i==0?-2.35:i==1?-1.05:i==2?1.05:2.35; float lv=(i==0?uTeamL.x:i==1?uTeamL.y:i==2?uTeamL.z:uTeamL.w)*TOP; vec2 p=q.xy-vec2(cx,0.); float d=sil(p); float a=smoothstep(.006,-.006,d); if(a<=0.) continue;
+    float f=smoothstep(.10,-.10,p.y-lv-.012*sin(p.x*7.+uTime*.8+cx)); float edge=smoothstep(.075,0.,-d); vec3 fr=mix(uSkyH,vec3(1.),.5); vec3 body=mix(mix(uSkyH,uSkyT,.35)*1.0,vec3(.36,.47,.58),f*.80); body*=1.-.10*smoothstep(.2,1.4,p.y)*(1.-f); body=mix(body,fr*1.14,edge*.62+.10); float gr=(h21(floor(q.xy*420.))-.5)*.025; body+=gr; body+=uSunC*.10*smoothstep(.02,0.,abs(d+.012));
+    acc=vec4(body,a*.93); }
+  acc.a*=uTeam; return acc; }
+vec3 ground(vec3 ro,vec3 rd,float t,bool prim){
+  vec3 g=ro+rd*t; vec3 base=uGnd; float r=length(g.xz); vec3 lit=base*(.52+uSunC*.62*sunThrough(g)*clamp(uSun.y*2.2+.35,0.,1.)); vec3 mav=S_DEEP*uMix.x+S_STEADY*uMix.y+S_SMALL*uMix.z; if(uMelt>.2){ float k=smoothstep(.2,.8,uMelt); vec2 e=g.xz-vec2(-uSun.x,-uSun.z)*.55; lit+=mav*(uSunC*.5+.35)*k*(1.1*exp(-dot(e,e)*3.2)+.5*exp(-dot(g.xz,g.xz)*5.))*.55; lit*=1.-.75*k*exp(-dot(g.xz,g.xz)*26.); }
+  { vec2 sd=normalize(uSun.xz+1e-4); vec2 gp=vec2(dot(g.xz,vec2(sd.y,-sd.x)),dot(g.xz,sd))*vec2(.42,.20)+vec2(.18,uSun.y*.5); vec2 ga=abs(fract(gp)-.5); float gb=smoothstep(.47,.36,ga.x)*smoothstep(.48,.40,ga.y); lit*=mix(1.,.84+.18*gb,(1.-uNight)*step(uMelt,.0)); }
+  vec2 f=vec2(abs(g.x)-.5,abs(g.z)-.17); float dd=length(max(f,0.)); lit*=1.-.62*exp(-dd*7.)*uGA*(1.-smoothstep(0.,.5,uMelt)); 
+  if(uTeam>.01) for(int i=0;i<4;i++){ float cx=i==0?-2.35:i==1?-1.05:i==2?1.05:2.35; vec2 ff=vec2(abs(g.x-cx)-.5,abs(g.z+1.6)-.17); lit*=1.-.4*uTeam*exp(-length(max(ff,0.))*6.); }
+  if(prim){ /* a polished floor: one cheap mirrored look at the glass */
+    vec3 m=vec3(rd.x,-rd.y,rd.z); float F=.03+.75*pow(1.-m.y,5.); float tz=(.0-g.z)/m.z; if(tz>0.){ vec3 q=g+m*tz; float bl=.01+tz*.06; float d=sil(q.xy); float a=smoothstep(bl,-bl,d)*exp(-q.y*.9)*uGA; vec4 w=textureLod(uF,fuv(q.xy),clamp(log2(bl/.00625),0.,6.)); float s=smoothstep(.2,.7,w.r+w.g+w.b); vec3 mm=mixW(w.rgb); vec3 c=mix(uSkyH*.9,(S_DEEP*mm.r+S_STEADY*mm.g+S_SMALL*mm.b)*(uSunC*.5+uSkyH*.6),s); lit=mix(lit,c,a*min(F*5.,.42)*(1.-smoothstep(.0,.3,uMelt))); } if(uMelt>.2){ vec3 oc=g-vec3(0.,.31,0.); float b=dot(oc,m),D=b*b-dot(oc,oc)+.1764; float a=smoothstep(-.14,.17,D)*step(b,0.); lit=mix(lit,mav*(uSkyH+uSunC*.6)+.02,a*min(F*4.,.4)*smoothstep(.2,.8,uMelt)); } }
+  float fog=1.-exp(-max(length(g-ro)-3.,0.)*.16); vec3 fc=skyB(normalize(vec3(rd.x,.0,rd.z))); vec3 rs=vec3(rd.x,-rd.y,rd.z); float gl=max(dot(normalize(rs*vec3(1.,.35,1.)),normalize(uSun*vec3(1.,.35,1.))),0.); float gs=max(dot(normalize(rs),uSun),0.); fc+=uDisc*uSunC*vec3(1.,.66,.40)*mix(.34*pow(gs,300.)+.13*pow(gs,30.),.30*pow(gl,420.)+.16*pow(gl,60.),smoothstep(0.,.16,-rd.y)); return mix(lit,fc,clamp(fog+smoothstep(-.10,0.,rd.y),0.,1.)); }
+vec3 window(vec3 g){ vec3 c=uWinC; gSoft=3.4; vec3 s=sunThrough(g); gSoft=1.; s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,.86); vec2 f=abs(g.xy-vec2(0.,(TOP-BASE)*.5))-vec2(.5,.75); float ao=exp(-length(max(f,0.))*9.); return c*(.36+.66*s)*(1.-.16*ao); }
+vec3 bg(vec3 ro,vec3 rd,bool prim){
+  float tg=rd.y<-1e-4?(-BASE-ro.y)/rd.y:1e5; if(tg<0.) tg=1e5;
+  if(uWinA>.001&&rd.z<0.){ float t=(WZ-ro.z)/rd.z; if(t>0.){ vec3 g=ro+rd*t; vec2 c=(uWin.xy+uWin.zw)*.5,s=(uWin.zw-uWin.xy)*.5; float d=rr2(g.xy-c,s,uWinR); float a=smoothstep(.0015,-.0015,d)*uWinA; if(a>.995) return window(g);
+      vec3 b=tg<1e4?ground(ro,rd,tg,prim):sky(rd); float sh=exp(-max(d,0.)*5.5)*.30*uWinA; vec2 dn=g.xy-c+vec2(0.,.12); sh*=smoothstep(.9,-.2,rr2(dn,s,uWinR)); return mix(b*(1.-sh*(1.-uNight*.5)),window(g),a); } }
+  vec3 c=tg<1e4?ground(ro,rd,tg,prim):sky(rd);
+  if(uTeam>.01&&rd.z<0.){ vec4 tm=team(ro,rd,tg); c=mix(c,tm.rgb,tm.a); }
+  if(uTC.a>.003&&rd.z<0.){ float t=(uTZ-ro.z)/rd.z; if(t>0.&&t<tg){ vec3 g=ro+rd*t; vec2 u=(g.xy-uTR.xy)/(uTR.zw-uTR.xy); if(all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.)))) c=mix(c,uTC.rgb,textureLod(uTxt,u,uTxtL).r*uTC.a); } 
+    else if(prim&&tg<1e4){ } }
+  if(prim&&tg<1e4&&uTC.a>.003){ vec3 g=ro+rd*tg; vec3 m=vec3(rd.x,-rd.y,rd.z); float t=(uTZ-g.z)/m.z; if(t>0.){ vec3 q=g+m*t; vec2 u=(q.xy-uTR.xy)/(uTR.zw-uTR.xy); if(all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.)))) c=mix(c,uTC.rgb,textureLod(uTxt,u,3.+t*1.2).r*uTC.a*.085*exp(-q.y*1.6)); } }
+  return c; }
+vec3 vor(vec2 p){ vec2 n=floor(p),f=fract(p); vec2 mg,mr; float md=8.; for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 g=vec2(i,j); vec2 r=g+h22(n+g)-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; } } md=8.; for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 g=mg+vec2(i,j); vec2 r=g+h22(n+g)-f; if(dot(mr-r,mr-r)>1e-5) md=min(md,dot(.5*(mr+r),normalize(r-mr))); } return vec3(md,mr); }
+float idx(int m){ return m==AIR?1.:m==LIQ?1.34:m==GLS?1.5:1.52; }
+bool box(vec3 ro,vec3 rd,out float a,out float b){ vec3 lo=vec3(uHold.z>.5?-1.2:-.86,-BASE-.002,-DZ-TH-.004),hi=vec3(uHold.z>.5?1.2:.86,2.62,DZ+TH+.004); lo.x=min(lo.x,uHold.x); hi.x=max(hi.x,uHold.y); vec3 i=1./rd,t0=(lo-ro)*i,t1=(hi-ro)*i,mn=min(t0,t1),mx=max(t0,t1); a=max(max(mn.x,mn.y),mn.z); b=min(min(mx.x,mx.y),mx.z); return b>max(a,0.); }
+/* liquid in open air, away from the glass: drops falling in, and what spills */
+bool freeHit(vec3 ro,vec3 rd,float a,float b,out vec3 h){
+  float z0=(DZ-ro.z)/rd.z,z1=(-DZ-ro.z)/rd.z; float t0=max(a,min(z0,z1)),t1=min(b,max(z0,z1)); if(t1<=t0) return false; vec2 p0=ro.xy+rd.xy*t0,p1=ro.xy+rd.xy*t1; vec4 c=textureLod(uF,fuv((p0+p1)*.5),3.5)+textureLod(uF,fuv(p0),3.)+textureLod(uF,fuv(p1),3.); if(c.r+c.g+c.b<.004) return false;
+  float st=(t1-t0)/20.; for(int i=0;i<=20;i++){ vec3 p=ro+rd*(t0+st*float(i)); if(liq(p)>0.){ h=i>0?p-rd*st:p; return true; } } return false; }
+vec3 trace(vec3 ro,vec3 rd){
+  float a,b; if(!box(ro,rd,a,b)) return bg(ro,rd,true); a=max(a,0.);
+  vec3 ivi=1./rd,v0=(vec3(-IW-TH-.002,-BASE-.002,-DZ-TH-.002)-ro)*ivi,v1=(vec3(IW+TH+.002,TOP+.03,DZ+TH+.002)-ro)*ivi,mn=min(v0,v1),mx=max(v0,v1); float va=max(max(mn.x,mn.y),mn.z),vb=min(min(mx.x,mx.y),mx.z); bool vh=vb>max(va,0.);
+  vec3 p; { vec3 fh; bool f=freeHit(ro,rd,a,vh?min(b,max(va,a)+.0):b,fh); if(f) p=fh; else if(!vh) return bg(ro,rd,true); else { p=ro+rd*(max(va,0.)+1e-4); } }
+  int m=med(p); vec3 thr=vec3(1.),L=vec3(0.),spr=vec3(0.); int ev=0; bool hit=false; float sh=0.,back=0.; int ln=0;
+  vec3 lsun=uSunC*(.55+.45*clamp(uSun.y*1.6,0.,1.)); vec3 amb=uSkyH*.62+uSkyT*.30;
+  for(int i=0;i<84;i++){
+    float st; if(m==GLS) st=max(-DG*1.5,.010); else if(m==BLK) st=max(-DB*1.3,.014); else { st=max(min(DG,DB),.0085); if(abs(p.z)<DZ+.012) st=min(st,DL>.26?.045:.026); else st=min(st,max((abs(p.z)-DZ)/max(abs(rd.z),.05),.004)); }
+    vec3 q=p+rd*st; if(q.y<-BASE+(m==GLS?.007:-.002)||q.y>2.62||abs(q.z)>DZ+TH+.0045||abs(q.x)>1.21) { p=q; break; }
+    int m2=med(q);
+    if(m==LIQ){ /* absorption, inner glow, light shafts */
+      vec4 w=m2==LIQ?GW:textureLod(uF,fuv(p.xy),0.); vec4 g=textureLod(uG,fuv(p.xy),0.); vec3 mx_=mixW(w.rgb); float s=w.r+w.g+w.b+1e-3; float ic=smoothstep(.25,.8,w.a/s); vec3 ab=absorb(mx_,g.b/s); vec3 sc=S_DEEP*mx_.r+S_STEADY*mx_.g+S_SMALL*mx_.b;
+      float dn=smoothstep(uNow+.004,uNow-.004,q.y)*uNowA; ab*=1.-.24*dn; ab=mix(ab,vec3(1.5,.62,.28),ic*.86); sc=mix(sc,vec3(.62,.84,1.),ic*.80); float dep=max(uLevel-q.y,0.);
+      if((ln++&3)==0){ vec2 sp=vec2(q.x-uSun.x/max(uSun.y,.25)*dep*.6,q.z*1.3+dep*.16); sh=net(sp*vec2(6.5,3.)+vec2(0.,q.y*.35),uTime*.5); }
+      float wl=abs(q.x)<.5?exp(-(.5-abs(q.x))*16.):.0; float li=(.34+1.5*sh*exp(-dep*.75)+.55*exp(-dep*9.))*(1.+.7*g.g/s)*(1.-.45*wl);
+      vec3 e=sc*(lsun*li*1.05+amb)*(2.4+ic*2.4+dn*.7); L+=thr*e*(1.-exp(-(dot(ab,vec3(.333))+.6)*st))*(1.-ic*.25)*uLum; ab*=1.+.55*wl-.30*sh*exp(-dep*1.2); thr*=exp(-ab*st);
+      }
+    else if(m==BLK){ thr*=exp(-vec3(1.9,.72,.55)*st); L+=thr*(amb*.35+lsun*.12)*st; }
+    else if(m==GLS){ thr*=exp(-vec3(.95,.32,.36)*st); }
+    if(m2!=m){
+      vec3 lo=p,hi=q; for(int k=0;k<5;k++){ vec3 c=(lo+hi)*.5; int mm=med(c); if(mm==m) lo=c; else { hi=c; m2=mm; } }
+      vec3 n; if(m==GLS||m2==GLS){ float d0=sdG(lo),d1=sdG(hi); if(d0*d1<0.) hi=mix(lo,hi,d0/(d0-d1)); n=nG(hi); } else if(m==BLK||m2==BLK) n=nB(hi); else n=nL(hi); if(dot(n,rd)>0.) n=-n; float ni=idx(m),nt=idx(m2);
+      if(m2==LIQ&&m==GLS&&n.z>.8&&uIceT>0.){ vec4 w=textureLod(uF,fuv(hi.xy),0.); float ic=smoothstep(.30,.75,w.a/(w.r+w.g+w.b+1e-3)); if(ic>.01){ vec2 wq=hi.xy+.035*vec2(vn(hi.xy*9.),vn(hi.xy*9.+31.)); vec3 v=vor(wq*vec2(6.,7.6)); vec3 v2=vor((hi.xy-rd.xy/max(abs(rd.z),.2)*.12)*vec2(4.2,5.)+7.3); float nz=vn(hi.xy*13.); float l1=smoothstep(.034*(.35+nz),.0,v.x)*(.35+.85*nz),l2=smoothstep(.10,0.,v2.x)*.8; float fz=vn(hi.xy*90.)*.5+vn(hi.xy*210.)*.5; n=normalize(n+vec3((v.yz*.34+v2.yz*.18),0.)*ic); float fa=.5+.5*dot(normalize(v.yz+1e-3),normalize(vec2(-uSun.x,.6))); L+=thr*ic*(lsun*.55+amb*.7)*(l1*.50+l2*.20+fa*fa*.36*vec3(.78,.92,1.)+fz*.13); thr*=1.-ic*(.30+.22*l1); } }
+      if(m2==BLK&&n.z>.7&&m!=BLK){ for(int k=0;k<3;k++){ vec4 B=uBlk[k]; if(hi.x>B.x&&hi.x<B.z&&hi.y>B.y&&hi.y<B.w){ vec2 lp=vec2(hi.x-max(B.x,-.5)-(B.x<-.49?.13:.045),B.w-hi.y); float hh=B.w-B.y; vec2 u=vec2(lp.x/.80,(lp.y-max((min(hh,.13)-.10)*.5,-.02))/.10); if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ float tx=textureLod(uLab,vec2(u.x,(float(k)+u.y)/6.),uLabL).r*uBlkS[k].x; L+=thr*tx*mix(vec3(.010,.016,.028),vec3(1.)*(amb*.7+lsun*.5+.42),smoothstep(.04,.14,uNight)); thr*=1.-tx*.94; } } } }
+      if(m==AIR&&m2==GLS&&n.z>.85&&uEtch>.01&&hi.y>0.&&hi.y<TOP-.02){ float hr=hi.y/TOP*8.5; float k=floor(hr+.5); float dy=abs(hr-k)*TOP/8.5; float lx=hi.x+IW; float tk=smoothstep(.0022,.0008,dy)*step(.012,lx)*smoothstep(.046,.044,lx)*step(.5,k); vec2 u=vec2((lx-.052)/.095,(hi.y-(k*TOP/8.5)+.024)/.048); float nm=0.; if(k>.5&&k<8.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) nm=textureLod(uLab,vec2((k-1.+u.x)/8.,(4.+(1.-u.y))/6.),uLabL).r; float e=max(tk,nm)*uEtch; L+=thr*e*(amb*.7+lsun*.5+.12)*.8; thr*=1.-e*.75; }
+      float F=fres(-dot(rd,n),ni,nt); vec3 r=refract(rd,n,ni/nt);
+      if(dot(r,r)<.01){ rd=reflect(rd,n); p=lo+rd*.0012; m=med(p); ev++; if(ev>10) break; continue; }
+      if(!hit||(m==AIR&&ev<5)||(m2==AIR&&m==LIQ)){ vec3 e=envR(reflect(rd,n)); float k=hit?.65:1.; L+=thr*F*min(e,vec3(14.))*k; }
+      thr*=1.-F; hit=true; vec3 r1=refract(rd,n,ni/nt*.985),r2=refract(rd,n,ni/nt*1.015); if(dot(r1,r1)>.01&&dot(r2,r2)>.01) spr+=(r1-r2)*.5; rd=normalize(r); p=hi+rd*.0012; m=med(p); ev++; if(ev>11) break;
+    } else p=q;
+    if(max(thr.r,max(thr.g,thr.b))<.012) return L;
+  }
+  if(!hit) return bg(ro,rd,true);
+  float sl=length(spr); if(uHQ>0&&sl>.0012){ spr*=min(1.,.016/sl); vec3 c; c.r=bg(p,normalize(rd+spr),false).r; c.g=bg(p,rd,false).g; c.b=bg(p,normalize(rd-spr),false).b; return L+thr*c*flags(rd); }
+  return L+thr*bg(p,rd,false)*flags(rd); }
+/* cooling: the glass gathers itself into a sphere, carrying the day's colour with it */
+const vec3 MC=vec3(0.,.31,0.); const float MR=.42;
+float sdM(vec3 p,float k){ float s=length(p-MC)-MR; float v=sdOut(p); float bl=smoothstep(0.,1.,k); float wob=.026*sin(p.y*9.+uTime*1.3)*sin(p.x*7.-uTime)*bl*(1.-bl)*4.; return mix(v,s,bl)+wob; }
+vec3 melt(vec3 ro,vec3 rd,float k){
+  float t=0.; vec3 c0=vec3(0.,.62,0.); vec3 oc=ro-c0; float B=dot(oc,rd),C=dot(oc,oc)-1.21; float D=B*B-C; if(D<0.) return bg(ro,rd,true); t=max(-B-sqrt(D),0.); float te=-B+sqrt(D); bool h=false;
+  for(int i=0;i<72;i++){ float d=sdM(ro+rd*t,k); if(d<.0008){ h=true; break; } t+=d*.8; if(t>te) break; } if(!h) return bg(ro,rd,true);
+  vec3 p=ro+rd*t; vec2 e=vec2(1,-1)*.002; vec3 n=normalize(e.xyy*sdM(p+e.xyy,k)+e.yyx*sdM(p+e.yyx,k)+e.yxy*sdM(p+e.yxy,k)+e.xxx*sdM(p+e.xxx,k));
+  float bl=smoothstep(0.,1.,k); if(bl>.999) { vec3 P=normalize(p-MC); return marble(P,rd,uMix,.37,26,1.*uNight); }
+  float F=fres(-dot(rd,n),1.,1.5); vec3 refl=envR(reflect(rd,n)); vec3 d=refract(rd,n,1./1.5); vec3 T=vec3(1.),Lc=vec3(0.); vec3 q=p+d*.004; float ds=.034; float heat=smoothstep(.02,.35,k)*smoothstep(1.,.62,k); vec3 lsun=uSunC*.8,amb=uSkyH*.9+uSkyT*.45;
+  for(int i=0;i<30;i++){ float s=sdM(q,k); if(s>0.) break; float st=max(min(-s*1.2,ds),.012);
+    vec3 r=q-MC; float a=bl*(2.6-r.y*3.2); float cs=cos(a),sn=sin(a); vec2 xz=mat2(cs,-sn,sn,cs)*r.xz; float yy=mix(q.y,(r.y/MR*.5+.5)*max(uLevel,.3)*.96+.02+.12*sin(xz.x*6.)*bl,smoothstep(.1,.8,k)); vec2 fp=vec2(mix(q.x,xz.x/MR*.44,bl),yy); vec4 w=textureLod(uF,fuv(fp),1.5*bl); float sm=w.r+w.g+w.b; vec3 mm=mixW(w.rgb); vec3 sc=S_DEEP*mm.r+S_STEADY*mm.g+S_SMALL*mm.b;
+    float dd=smoothstep(.25,.6,sm)*3.6*smoothstep(.018,.070,-s); vec4 co=core(r/MR,uMix,.37); float x=smoothstep(.45,.98,k); dd=mix(dd,co.a*9.,x); sc=mix(sc,co.rgb,x); vec3 li=lsun*.75+amb+uNight*vec3(1.15,1.02,.92)*x; float al=1.-exp(-dd*st*(x>0.?mix(1.,1./MR,x):1.)); float co2=smoothstep(.0,.26,-s); Lc+=T*(sc*li*.9+heat*mix(vec3(.75,.10,.02),vec3(1.9,.62,.14),co2)*(.25+1.1*sc)*.80)*al; T*=1.-al*.93; Lc+=T*heat*mix(vec3(.6,.07,.01),vec3(1.5,.46,.08),co2)*st*1.15; q+=d*st; }
+  vec3 nn=normalize(vec3(e.x*sdM(q+e.xyy,k)-e.x*sdM(q-e.xyy,k),sdM(q+vec3(0,.002,0),k)-sdM(q-vec3(0,.002,0),k),sdM(q+vec3(0,0,.002),k)-sdM(q-vec3(0,0,.002),k))+1e-5); vec3 ou=refract(d,-nn,1.5); if(dot(ou,ou)<.01) ou=reflect(d,-nn); Lc+=T*mix(bg(q,ou,false),envR(ou),bl)*.92;
+  float fc=max(-dot(rd,n),0.); Lc*=mix(1.,.42+.72*pow(fc,.8),heat+bl*(1.-bl)*1.5); vec3 rr=reflect(rd,n); vec3 wq=normalize(vec3(-.52,.50,.68)); vec3 wh=normalize(cross(vec3(0,1,0),wq)); float wn=smoothstep(.20,.06,abs(dot(rr,wh)))*smoothstep(.45,.85,dot(rr,wq))*(1.-smoothstep(.85,1.,k)); return mix(Lc,refl*1.3,min(F*1.5,1.))+heat*vec3(1.1,.22,.04)*pow(1.-fc,2.6)*.7+(uSkyH*.5+vec3(.5,.42,.34))*wn*.55; }
+void main(){
+  vec3 rd=normalize(uBasis*vec3((gl_FragCoord.xy-uPP)/uFoc,-1.)); vec3 c;
+  if(uMelt<=0.) c=uGA>.01?trace(uCam,rd):bg(uCam,rd,true); else { c=melt(uCam,rd,uMelt); if(uMelt<.12) c=mix(trace(uCam,rd),c,smoothstep(0.,.12,uMelt)); }
+  if(!(c.r+c.g+c.b>=0.&&c.r+c.g+c.b<1e4)) c=sky(rd); o=vec4(clamp(c,vec3(0.),vec3(24.)),1.); }`;
+
+const VS_MARBLE = GL_VERT + `
+layout(location=0) in vec4 aI; layout(location=1) in vec4 aW; layout(location=2) in vec2 aL;
+out vec3 vWp; flat out vec4 vI; flat out vec4 vW; flat out vec2 vL; flat out float vPx;
+void main(){ vec2 c=vec2((gl_VertexID&1)*2-1,(gl_VertexID&2)-1); vec3 v=(aI.xyz-uCam)*uBasis; float dep=max(-v.z,.01); float r=aI.w; float k=r*1.02/sqrt(max(1.-r*r/(dep*dep),.05));
+  vec3 pv=vec3(v.xy+c*k,-dep); vWp=uCam+uBasis*pv; vI=aI; vW=aW; vL=aL; vPx=r/dep*uFoc; vec2 s=pv.xy/dep*uFoc+uPP; gl_Position=vec4(s/uRes*2.-1.,0.,1.); }`;
+const FS_MARBLE = GL_COMMON + `
+in vec3 vWp; flat in vec4 vI; flat in vec4 vW; flat in vec2 vL; flat in float vPx; out vec4 o;
+void main(){ vec3 rd=normalize(vWp-uCam); vec3 oc=uCam-vI.xyz; float b=dot(oc,rd),c=dot(oc,oc)-vI.w*vI.w,D=b*b-c; float aa=clamp(.5+D/(vI.w*vI.w)*vPx*.5,0.,1.); if(aa<=0.) discard; float t=-b-sqrt(max(D,0.));
+  vec3 P=normalize(oc+rd*t); int M=vPx>150.?40:vPx>50.?18:10; vec3 col;
+  if(vL.x>1.5){ /* tomorrow: clear, empty glass, filling when a visitor joins */
+    vec3 n=P; float F=fres(-dot(rd,n),1.,1.5); vec3 d=refract(rd,n,1./1.5); vec3 Q=P-d*2.*dot(P,d); vec3 q=refract(d,-Q,1.5); if(dot(q,q)<.01) q=reflect(d,-Q); col=mix(envR(q)*.9,envR(reflect(rd,n)),F)+pow(1.-max(-dot(rd,n),0.),2.6)*vec3(.95,.92,.86)*(.55+.35*sin(uTime*1.7)); if(vL.y>0.) col=mix(col,marble(P,rd,vW.xyz,vW.w,M,vL.y),smoothstep(-1.,1.,vL.y*2.4-1.2-P.y)); }
+  else { col=marble(P,rd,vW.xyz,vW.w,M,vL.y); vec3 w2=vW.xyz*vW.xyz; vec3 av=(vec3(.03,.16,1.25)*w2.x+S_STEADY*1.1*w2.y+S_SMALL*1.05*w2.z)/(w2.x+w2.y+w2.z+.03); av=mix(vec3(.50,.55,.62),av,smoothstep(.12,.5,vW.x+vW.y+vW.z)); float nl=.35+.65*clamp(P.y*.6+P.z*.5+.3,0.,1.); { float nv=max(-dot(P,rd),0.),sm_=smoothstep(.24,.6,vW.x+vW.y+vW.z); vec3 tr=exp(-(A_DEEP*w2.x+A_STEADY*w2.y+A_SMALL*w2.z)/(w2.x+w2.y+w2.z+.004)*.36); tr/=max(tr.r,max(tr.g,tr.b)); float g1=pow(max(dot(P,normalize(uBasis*vec3(.26,-.50,.80))),0.),4.),lt=.55+.45*vL.y; vec3 far=mix(vec3(.010,.013,.020)*(.6+3.*g1),tr*(.12+.42*nv+1.75*g1),sm_)*lt; far+=pow(1.-nv,3.)*mix(vec3(.30,.36,.46),tr*.30+.05,sm_)*lt+smoothstep(.90,1.,dot(P,normalize(uBasis*vec3(-.36,.50,.80))))*mix(.55,.60,sm_); col=mix(col,far,.93*smoothstep(64.,22.,vPx)); } col=mix(vec3(.006,.005,.006),col,vL.x); }
+  if(!(col.r+col.g+col.b>=0.&&col.r+col.g+col.b<1e4)) col=vec3(0.); o=vec4(clamp(col,vec3(0.),vec3(20.))*aa,aa); }`;
+const VS_SHELF = GL_VERT + `
+layout(location=0) in vec4 aV; layout(location=1) in vec2 aU; out vec2 vU; out float vT; out vec3 vW;
+void main(){ vec3 v=(aV.xyz-uCam)*uBasis; float dep=max(-v.z,.02); vec2 s=v.xy/dep*uFoc+uPP; gl_Position=vec4((s/uRes*2.-1.)*dep,0.,dep); vU=aU; vT=aV.w; vW=aV.xyz; }`;
+const FS_SHELF = GL_COMMON + `
+in vec2 vU; in float vT; in vec3 vW; uniform sampler2D uAvg; uniform vec2 uGrid; uniform float uSA; out vec4 o;
+void main(){ float x=vU.x; float row=vU.y; vec3 g=vec3(0.); float cx=floor(x); for(int i=-1;i<=1;i++){ float k=cx+float(i); if(k<0.||k>=uGrid.x) continue; vec4 a=texture(uAvg,vec2((k+.5)/uGrid.x,(row+.5)/uGrid.y)); float d=x-(k+.5); float z=vT>0.?vT-1.:0.; g+=a.rgb*(vT>0.?exp(-(d*d*7.+z*z*9.))*1.5+exp(-abs(d)*22.-abs(z-.18)*7.)*1.2:exp(-d*d*9.)*1.5); }
+  vec3 rd=normalize(vW-uCam); vec3 c; float a; if(vT>0.){ vec3 r=vec3(rd.x,-rd.y,rd.z); c=envR(r)*.10+g; a=.35+.4*dot(g,vec3(.33)); } else { c=(uSkyH*.55+uSunC*.10)*.55+g*1.1+.02; a=.9; }
+  o=vec4(c*a,a)*uSA; }`;
+const FS_DOWN = `#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uR; out vec4 o; void main(){ vec2 s=1./uR*.5; vec2 u=gl_FragCoord.xy/uR; o=(texture(uT,u)*4.+texture(uT,u+s)+texture(uT,u-s)+texture(uT,u+vec2(s.x,-s.y))+texture(uT,u+vec2(-s.x,s.y)))/8.; }`;
+const FS_UP = `#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uR; out vec4 o; void main(){ vec2 s=.5/vec2(textureSize(uT,0)); vec2 u=gl_FragCoord.xy/uR; o=(texture(uT,u+vec2(-s.x*2.,0.))+texture(uT,u+vec2(s.x*2.,0.))+texture(uT,u+vec2(0.,s.y*2.))+texture(uT,u+vec2(0.,-s.y*2.))+2.*(texture(uT,u+s)+texture(uT,u-s)+texture(uT,u+vec2(s.x,-s.y))+texture(uT,u+vec2(-s.x,s.y))))/12.; }`;
+const VS_BUB = GL_VERT + `
+layout(location=0) in vec4 aB; out float vA; void main(){ vec3 v=(aB.xyz-uCam)*uBasis; float dep=max(-v.z,.05); vec2 s=v.xy/dep*uFoc+uPP; gl_Position=vec4(s/uRes*2.-1.,0.,1.); float px=aB.w/dep*uFoc*2.; gl_PointSize=max(px,2.); vA=smoothstep(.8,3.,px); }`;
+const FS_BUB = GL_COMMON + `
+in float vA; out vec4 o; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q); if(r>1.) discard; float rim=smoothstep(.45,.88,r)*smoothstep(1.,.90,r); float sp=smoothstep(.34,.08,length(q-vec2(-.34,-.38))); vec3 l=uSunC*.6+uSkyH*.5; float a=(rim*.50+.05)*vA; o=vec4(l*(rim*.55+sp*.95)*vA+l*.03,a*.6); }`;
+/* final pass: bloom, tone, and every piece of interface glass bending the scene behind it */
+const FS_TAA = `#version 300 es
+precision highp float; uniform sampler2D uS,uH; uniform vec2 uIn,uOut,uJ,uPP,uPP0; uniform float uFoc,uFoc0,uYr,uReset,uBase; uniform vec3 uCam,uCam0; uniform mat3 uBasis,uB0; out vec4 o;
+vec3 T(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 I(vec3 c){ return c/max(1.-max(c.r,max(c.g,c.b)),.02); }
+vec3 cat(vec2 u){ vec2 s=u*uOut,c=floor(s-.5)+.5,f=s-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,a=(c-1.)/uOut,b=(c+2.)/uOut,m=(c+w2/w)/uOut; vec4 r=vec4(textureLod(uH,vec2(m.x,a.y),0.).rgb,1.)*w.x*w0.y+vec4(textureLod(uH,vec2(a.x,m.y),0.).rgb,1.)*w0.x*w.y+vec4(textureLod(uH,m,0.).rgb,1.)*w.x*w.y+vec4(textureLod(uH,vec2(b.x,m.y),0.).rgb,1.)*w3.x*w.y+vec4(textureLod(uH,vec2(m.x,b.y),0.).rgb,1.)*w.x*w3.y; return max(r.rgb/r.a,0.); }
+void main(){
+  vec2 rat=uIn/uOut,ip=gl_FragCoord.xy*rat,q=ip+uJ,k=floor(q); vec3 cur=vec3(0.),m1=vec3(0.),m2=vec3(0.),mn=vec3(1e3),mx=vec3(0.); float ws=0.,best=0.;
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 kc=k+vec2(i,j); vec3 c=T(texelFetch(uS,ivec2(clamp(kc,vec2(0.),uIn-1.)),0).rgb); vec2 d=kc+.5-q; float w=exp(-2.3*dot(d,d)); vec2 e=d/rat; best=max(best,exp(-.55*dot(e,e))); cur+=c*w; ws+=w; m1+=c; m2+=c*c; mn=min(mn,c); mx=max(mx,c); }
+  cur/=ws; m1/=9.; vec3 sg=sqrt(max(m2/9.-m1*m1,0.));
+  /* where was this point last frame? the glass sits on z=0, the world behind it further back */
+  vec3 rd=normalize(uBasis*vec3((ip-uPP)/uFoc,-1.)); float t=-uCam.z/rd.z; vec3 P=uCam+rd*t; if(uYr<.5){ if(t<0.||abs(P.x)>.62||P.y>1.75) t=rd.z<-.02?(-1.1-uCam.z)/rd.z:40.; if(rd.y<0.) t=min(t,(-.11-uCam.y)/rd.y); P=uCam+rd*clamp(t,0.,40.); }
+  vec3 v=(P-uCam0)*uB0; vec2 s=v.xy/max(-v.z,.01)*uFoc0+uPP0; vec2 u=s/uIn; if(uReset>.5||u.x<0.||u.y<0.||u.x>1.||u.y>1.||v.z>-.01){ o=vec4(I(cur),1.); return; }
+  float mv=length((s-ip)/rat); vec3 h=T(cat(u)); vec3 g=sg*1.35; h=clamp(h,max(mn,m1-g),min(mx,m1+g)); float a=clamp(mix(uBase,.34,clamp(mv/14.,0.,1.))*mix(.35,1.6,best),.03,1.);
+  o=vec4(I(mix(h,cur,a)),1.); if(!(o.r+o.g+o.b<1e4)) o=vec4(I(cur),1.); }`;
+const FS_COMP = `#version 300 es
+precision highp float; uniform sampler2D uS,uB1,uB2; uniform vec2 uCss,uPix; uniform vec4 uR[14]; uniform vec4 uP[14]; uniform vec4 uC[14]; uniform int uN; uniform vec4 uD[6]; uniform vec3 uDC[6]; uniform int uDN; uniform vec2 uL2; uniform float uTime,uOpaque,uFade,uBloom; uniform vec3 uVeil; uniform vec3 uFadeC; out vec4 o;
+float rr(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+vec3 S(vec2 c,float b){ vec2 u=vec2(c.x/uCss.x,1.-c.y/uCss.y); vec3 a=textureLod(uS,u,0.).rgb; if(b<=0.) return a; vec3 m=textureLod(uB1,u,0.).rgb; if(b<.5) return mix(a,m,b*2.); return mix(m,textureLod(uB2,u,0.).rgb,b*2.-1.); }
+float Y(vec3 c){ return dot(min(c,vec3(1.2)),vec3(.3,.59,.11)); }
+vec3 AA(vec2 u){ vec2 r=1./vec2(textureSize(uS,0)); vec3 m=textureLod(uS,u,0.).rgb; float M=Y(m),a=Y(textureLod(uS,u+r*vec2(-1,-1)*.75,0.).rgb),b=Y(textureLod(uS,u+r*vec2(1,-1)*.75,0.).rgb),c=Y(textureLod(uS,u+r*vec2(-1,1)*.75,0.).rgb),d=Y(textureLod(uS,u+r*vec2(1,1)*.75,0.).rgb); float lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d))); if(hi-lo<max(.035,hi*.09)) return m; vec2 D=vec2(-((a+b)-(c+d)),(a+c)-(b+d)); float k=1./(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.03,.008)); D=clamp(D*k,-6.,6.)*r; vec3 A=.5*(textureLod(uS,u-D*.1667,0.).rgb+textureLod(uS,u+D*.1667,0.).rgb),B=A*.5+.25*(textureLod(uS,u-D*.5,0.).rgb+textureLod(uS,u+D*.5,0.).rgb); float l=Y(B); return l<lo||l>hi?A:B; }
+vec3 tone(vec3 c){ vec3 k=max(c-.80,0.); return min(c,.80)+.20*(1.-exp(-k*3.2)); }
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,uPix.y-gl_FragCoord.y)/uPix*uCss; vec2 u0=vec2(p.x/uCss.x,1.-p.y/uCss.y); vec3 c=AA(u0); c+=max(textureLod(uB2,u0,0.).rgb-.92,0.)*uBloom+max(textureLod(uB1,u0,0.).rgb-1.0,0.)*uBloom*.5;
+  if(uVeil.z>.004){ float k=smoothstep(uVeil.x,uVeil.y,p.y)*uVeil.z; if(k>.002) c=mix(c,mix(S(p,1.),uFadeC,.70),k); }
+  for(int i=0;i<uN;i++){ vec4 R=uR[i],P=uP[i],C=uC[i]; if(P.w<.004) continue; vec2 q=p-R.xy; float d=rr(q,R.zw,P.x); 
+    if(d>0.){ float sd=rr(q-vec2(0.,P.x*.22+3.),R.zw,P.x); c*=1.-.17*P.w*exp(-max(sd,0.)/(10.+P.x*.55)); if(d>1.) continue; }
+    vec2 e=vec2(.6,0.); vec2 n=normalize(vec2(rr(q+e.xy,R.zw,P.x)-rr(q-e.xy,R.zw,P.x),rr(q+e.yx,R.zw,P.x)-rr(q-e.yx,R.zw,P.x))+1e-5);
+    float bw=min(min(R.z,R.w),max(P.x*.82,12.)); float t=clamp(-d/bw,0.,1.); float sl=1.-t; float lens=(1.-sqrt(max(1.-sl*sl,0.)))*bw*1.35; vec2 dv=-n*lens; float bl=P.y;
+    vec3 g=vec3(S(p+dv*.90,bl).r,S(p+dv,bl).g,S(p+dv*1.12,bl).b); float lm=dot(g,vec3(.3,.59,.11)); g=mix(vec3(lm),g,1.22);
+    float ta=mix(C.a,.965,uOpaque); g=mix(g,C.rgb,ta); 
+    float fc=dot(n,uL2); float rim=smoothstep(1.5,.2,abs(d+.9))*(.20+.95*pow(max(fc,0.),2.)+.55*pow(max(-fc,0.),3.)); float ing=pow(sl,3.5)*(.10+.16*max(fc,0.)); g+=(rim+ing)*(.35+.65*clamp(lm+.25,0.,1.))*(1.-uOpaque*.7)*P.z; g-=pow(sl,6.)*.05*max(-fc,0.);
+    c=mix(c,g,smoothstep(.75,-.75,d)*P.w); }
+  if(uDN>0){ float d=1e3; vec3 dc=vec3(0.); float ws=0.; vec2 gr=vec2(0.); for(int i=0;i<uDN;i++){ vec4 D=uD[i]; if(D.z<.5) continue; vec2 q=p-D.xy; float l=length(q); float k=l-D.z; float w=exp(-k*.12); ws+=w; dc+=uDC[i]*w; gr+=q/max(l,.01)*w; float h=clamp(.5+.5*(d-k)/16.,0.,1.); d=mix(d,k,h)-16.*h*(1.-h); }
+    if(d<1.&&ws>0.){ dc/=ws; vec2 n=gr/ws; float R=18.; float t=clamp(-d/R,0.,1.); float sl=1.-t; vec2 dv=-n*(1.-sqrt(max(1.-sl*sl,0.)))*R*1.6; vec3 g=vec3(S(p+dv*.9,.12).r,S(p+dv,.12).g,S(p+dv*1.1,.12).b); vec3 dk=pow(max(dc,0.),vec3(1.55)); g*=mix(vec3(1.),dk*1.35+.012,.95); g+=dk*(.16+.30*pow(max(-dot(n,uL2),0.),2.)*sl); float f=max(dot(n,uL2),0.); g+=pow(sl,2.)*pow(f,3.)*.9+smoothstep(.12,.0,abs(sl-.62))*pow(max(dot(n,uL2),0.),24.)*1.4+pow(sl,5.)*.18; c=mix(c,g,smoothstep(.8,-.8,d)); } else if(d<26.) c*=1.-.10*exp(-d/8.); }
+  c=tone(max(c,0.)); c=mix(c,uFadeC,uFade); c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c)); c+=(hash(gl_FragCoord.xy+fract(uTime)*61.)-.5)/200.; o=vec4(c,1.); }`;
+/* the small glass on iPhone: the same liquid, seen flat */
+const FS_MINI = `#version 300 es
+precision highp float; uniform sampler2D uF,uG; uniform vec4 uDom,uBlk[3]; uniform vec2 uSz; uniform float uLevel,uTime,uNight; uniform vec4 uView; out vec4 o;
+const vec3 A_DEEP=vec3(11.5,8.2,3.1), A_STEADY=vec3(.55,5.4,6.6), A_SMALL=vec3(.22,1.25,5.0);
+float rr2(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+void main(){ vec2 u=gl_FragCoord.xy/uSz; vec2 p=mix(uView.xy,uView.zw,u); float px=(uView.z-uView.x)/uSz.x; float dO=rr2(p-vec2(0.,.70),vec2(.545,.80),p.y<.7?.15:.02); float dI=max(rr2(p-vec2(0.,1.5),vec2(.5,1.5),.11),p.y-1.5);
+  vec2 f=(p-uDom.xy)/(uDom.zw-uDom.xy); vec4 w=texture(uF,f); float s=w.r+w.g+w.b; float men=abs(p.x)<.5&&p.y<uLevel+.1&&p.y>0.?.26*exp(-(.5-abs(p.x))*34.):0.; float l=smoothstep(.44,.50,s*(1.+men)); vec3 m=w.rgb; m*=m; m*=m; m/=m.r+m.g+m.b+1e-5; float ic=smoothstep(.3,.8,w.a/(s+1e-3));
+  vec3 ab=A_DEEP*m.r+A_STEADY*m.g+A_SMALL*m.b; vec3 col=exp(-ab*.25)*(.96+.20*(1.-smoothstep(0.,.7,uLevel-p.y)))+vec3(.02,.05,.13)*m.r; col*=1.-.20*smoothstep(.30,.50,abs(p.x)); col=pow(col,vec3(.72)); col=mix(col,vec3(.72,.88,1.)*(.92+.12*sin(p.x*40.+p.y*31.)),ic*.85); float gx=texture(uF,f+vec2(0.,.006)).r+texture(uF,f+vec2(0.,.006)).g+texture(uF,f+vec2(0.,.006)).b; col+=smoothstep(.55,.15,gx)*l*.35; col+=texture(uG,f).a*.35*l;
+  vec4 c=vec4(col*l,l)*.96; float g=smoothstep(px,-px,max(dO,-dI)); float gl=smoothstep(px,-px,dO); vec4 glass=vec4(vec3(1.),1.)*(.10+.42*g); glass.rgb*=.98; float hl=smoothstep(.012,.0,abs(p.x+.5225))*smoothstep(0.,.2,p.y)*smoothstep(1.48,1.2,p.y); glass+=vec4(hl*.4); vec4 r=c+glass*(1.-c.a)*gl; r=mix(r,vec4(1.),g*.30*gl+hl*.35);
+  for(int i=0;i<3;i++){ vec4 b=uBlk[i]; b.x=max(b.x,-.492); b.z=min(b.z,.492); float d=rr2(p-(b.xy+b.zw)*.5,(b.zw-b.xy)*.5,.025); float a=smoothstep(px,-px,d); float e=smoothstep(.014,.0,abs(d+.007)); r=mix(r,vec4(mix(r.rgb,vec3(.97,.99,1.),.62+.3*e),max(r.a,.72)),a); }
+  o=clamp(r,0.,1.); }`;
+
+class Renderer {
+  constructor(canvas) {
+    const gl = this.gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('webgl2');
+    this.cv = canvas; if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('float targets'); gl.getExtension('EXT_float_blend');
+    this.P = {}; this.pending = [];
+    const mk = (n, v, f) => { const c = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }; const p = gl.createProgram(), a = c(gl.VERTEX_SHADER, v), b = c(gl.FRAGMENT_SHADER, f); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); this.pending.push([n, p, a, b]); };
+    mk('splat', VS_SPLAT, FS_SPLAT); mk('blur', VS_FULL, FS_BLUR); mk('scene', VS_FULL, FS_SCENE); mk('marble', VS_MARBLE, FS_MARBLE); mk('shelf', VS_SHELF, FS_SHELF); mk('down', VS_FULL, FS_DOWN); mk('up', VS_FULL, FS_UP); mk('comp', VS_FULL, FS_COMP); mk('taa', VS_FULL, FS_TAA); mk('mini', VS_FULL, FS_MINI); mk('bub', VS_BUB, FS_BUB); this.bb = gl.createBuffer(); this.bv = gl.createVertexArray(); gl.bindVertexArray(this.bv); gl.bindBuffer(gl.ARRAY_BUFFER, this.bb); gl.bufferData(gl.ARRAY_BUFFER, 80 * 16, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+    this.FW = 384; this.FH = 448; this.f0 = this.tex(this.FW, this.FH, true); this.f0b = this.tex(this.FW, this.FH, false); this.f1 = this.tex(this.FW, this.FH, false);
+    this.fbS = this.fbo([this.f0b, this.f1]); this.fbA = this.fbo([this.f0]); this.f0c = this.tex(this.FW, this.FH, false); this.fbC = this.fbo([this.f0c]);
+    this.empty = gl.createVertexArray(); this.pb = gl.createBuffer(); this.pv = gl.createVertexArray(); gl.bindVertexArray(this.pv); gl.bindBuffer(gl.ARRAY_BUFFER, this.pb); this.pd = new Float32Array(3200 * 12); gl.bufferData(gl.ARRAY_BUFFER, this.pd.byteLength, gl.DYNAMIC_DRAW);
+    for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, i * 16); }
+    this.txt = this.ctex(); this.lab = this.ctex(); this.avg = gl.createTexture(); this.mv = gl.createVertexArray(); this.mb = gl.createBuffer(); this.sv = gl.createVertexArray(); this.sb = gl.createBuffer(); this.nM = 0; this.nS = 0;
+    this.dn = []; this.up = [];
+  }
+  ready() {
+    const gl = this.gl; for (const [n, p, a, b] of this.pending) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(n + ': ' + (gl.getShaderInfoLog(a) || '') + (gl.getShaderInfoLog(b) || '') + gl.getProgramInfoLog(p)); const u = {}, c = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < c; i++) { const q = gl.getActiveUniform(p, i); u[q.name.replace('[0]', '')] = [gl.getUniformLocation(p, q.name), q.type, q.size]; } this.P[n] = { p, u }; } this.pending = [];
+  }
+  tex(w, h, mip) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); const L = mip ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1; gl.texStorage2D(gl.TEXTURE_2D, L, gl.RGBA16F, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); t.w = w; t.h = h; return t; }
+  fbo(ts) { const gl = this.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); ts.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(ts.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); f.t = ts[0]; return f; }
+  ctex() { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+  image(t, cv, flip) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, !!flip); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); }
+  resize(w, h, dpr, q) {
+    const gl = this.gl; this.cw = w; this.ch = h; this.W = Math.round(w * dpr); this.H = Math.round(h * dpr); if (this.cv.width !== this.W || this.cv.height !== this.H) { this.cv.width = this.W; this.cv.height = this.H; }
+    const sw = Math.max(64, Math.round(this.W * q)), sh = Math.max(64, Math.round(this.H * q)); if (this.sc && this.sc.w === sw && this.sc.h === sh) return; this.free && this.free(); const all = [];
+    const mk = (a, b) => { const t = this.tex(a, b, false), f = this.fbo([t]); f.t = t; all.push([t, f]); return f; };
+    this.scF = mk(sw, sh); this.sc = this.scF.t; { const hq = Math.min(1, q * 1.7), hw = Math.round(this.W * hq), hh = Math.round(this.H * hq); this.hs = [mk(hw, hh), mk(hw, hh)]; this.hi = 0; this.prev = null; } let a = Math.round(w * .75), b = Math.round(h * .75); this.dn = []; for (let i = 0; i < 5; i++) { a = Math.max(4, a >> 1); b = Math.max(4, b >> 1); this.dn.push(mk(a, b)); } this.up = []; for (let i = 3; i >= 1; i--) this.up.push(mk(this.dn[i].t.w, this.dn[i].t.h));
+    this.free = () => all.forEach(([t, f]) => { gl.deleteTexture(t); gl.deleteFramebuffer(f); });
+  }
+  use(n, U) {
+    const gl = this.gl, { p, u } = this.P[n]; gl.useProgram(p); let unit = 0;
+    for (const k in U) { const q = u[k]; if (!q) continue; const v = U[k], [l, t] = q;
+      if (t === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(l, unit++); } else if (t === gl.FLOAT) gl.uniform1f(l, v); else if (t === gl.INT) gl.uniform1i(l, v); else if (t === gl.FLOAT_VEC2) gl.uniform2fv(l, v); else if (t === gl.FLOAT_VEC3) gl.uniform3fv(l, v); else if (t === gl.FLOAT_VEC4) gl.uniform4fv(l, v); else if (t === gl.FLOAT_MAT3) gl.uniformMatrix3fv(l, false, v); }
+  }
+  full(f, w, h) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  field(s, shade) {
+    const gl = this.gl, D = this.pd; let k = 0; const dom = this.dom = [DOM.x0, DOM.y0, DOM.x1, DOM.y1], n = Math.min(s.n, 3000);
+    for (let i = 0; i < n; i++) { const w = s.w[i]; D[k++] = s.x[i]; D[k++] = s.y[i]; D[k++] = w; D[k++] = 0; D[k++] = s.c0[i]; D[k++] = s.c1[i]; D[k++] = s.c2[i]; D[k++] = s.ice[i]; D[k++] = Math.min(1, Math.hypot(s.vx[i], s.vy[i])); D[k++] = s.hi[i]; D[k++] = shade[s.task[i]] || 0; D[k++] = 0; }
+    const R = s.d * 2.25, pt = R * 2 / (DOM.x1 - DOM.x0) * this.FW, norm = 4 * s.d * s.d * .866 / (Math.PI * R * R);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D.subarray(0, Math.max(k, 12)));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbS); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.use('splat', { uDom: dom, uPt: pt, uNorm: norm }); gl.bindVertexArray(this.pv); if (n) gl.drawArrays(gl.POINTS, 0, n);
+    // bubbles are drawn later as tiny beads
+    const B = s.bubbles; if (false) { let j = 0; const E = this.bd || (this.bd = new Float32Array(80 * 12)); for (const b of B) { E.fill(0, j, j + 12); E[j] = b.x; E[j + 1] = b.y; E[j + 2] = 1; E[j + 11] = 1; E[j + 10] = 0; j += 12; } gl.bufferSubData(gl.ARRAY_BUFFER, 0, E.subarray(0, j)); this.use('splat', { uDom: dom, uPt: .0085 * 2 / (DOM.x1 - DOM.x0) * this.FW * 1.5, uNorm: 1 }); gl.drawArrays(gl.POINTS, 0, B.length); }
+    gl.disable(gl.BLEND);
+    this.use('blur', { uT: this.f0b, uD: [1 / this.FW, 0] }); this.full(this.fbC, this.FW, this.FH); this.use('blur', { uT: this.f0c, uD: [0, 1 / this.FH] }); this.full(this.fbA, this.FW, this.FH); gl.bindTexture(gl.TEXTURE_2D, this.f0); gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  scene(U) { this.use('scene', { ...U, uRes: [this.sc.w, this.sc.h], uF: this.f0, uG: this.f1, uLab: this.lab, uTxt: this.txt, uDom: this.dom }); this.full(this.scF, this.sc.w, this.sc.h); }
+  beads(U, B) { const gl = this.gl; if (!B.length) return; const d = new Float32Array(B.length * 4); B.forEach((b, i) => d.set([b.x, b.y, b.z, b.r], i * 4)); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.use('bub', { ...U, uRes: [this.sc.w, this.sc.h] }); gl.bindVertexArray(this.bv); gl.bindBuffer(gl.ARRAY_BUFFER, this.bb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); gl.drawArrays(gl.POINTS, 0, Math.min(B.length, 80)); gl.disable(gl.BLEND); }
+  year(U, order, n) {
+    const gl = this.gl; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); const R = { ...U, uRes: [this.sc.w, this.sc.h] };
+    if (this.nS && U.uSA > .002) { this.use('shelf', { ...R, uAvg: this.avg }); gl.bindVertexArray(this.sv); gl.drawArrays(gl.TRIANGLES, 0, this.nS); }
+    this.use('marble', R); gl.bindVertexArray(this.mv); gl.bindBuffer(gl.ARRAY_BUFFER, this.mb); gl.bufferData(gl.ARRAY_BUFFER, order, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, i < 2 ? 4 : 2, gl.FLOAT, false, 40, i * 16); gl.vertexAttribDivisor(i, 1); } gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.disable(gl.BLEND);
+  }
+  shelfGeo(d) { const gl = this.gl; gl.bindVertexArray(this.sv); gl.bindBuffer(gl.ARRAY_BUFFER, this.sb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16); this.nS = d.length / 6; }
+  avgTex(w, h, d) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.avg); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+  mini(U, w, h) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); this.use('mini', { ...U, uF: this.f0, uG: this.f1, uDom: this.dom, uSz: [w, h] }); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); }
+  /* each frame samples slightly different points; the history gathers them into a sharper image than any one frame */
+  gather(U, yr) {
+    const a = this.hs[this.hi], b = this.hs[this.hi ^= 1], p = this.prev || U; this.use('taa', { uS: this.sc, uH: a.t, uIn: [this.sc.w, this.sc.h], uOut: [b.t.w, b.t.h], uJ: U.uJ, uPP: U.uP0, uPP0: p.uP0, uFoc: U.uFoc, uFoc0: p.uFoc, uYr: yr, uReset: this.prev && this.prev.yr === yr ? 0 : 1, uBase: .13, uCam: U.uCam, uCam0: p.uCam, uBasis: U.uBasis, uB0: p.uBasis });
+    this.full(b, b.t.w, b.t.h); this.out = b.t; this.prev = { uP0: U.uP0, uFoc: U.uFoc, uCam: U.uCam, uBasis: U.uBasis, yr };
+  }
+  finish(U) {
+    let src = this.out; for (const f of this.dn) { this.use('down', { uT: src, uR: [f.t.w, f.t.h] }); this.full(f, f.t.w, f.t.h); src = f.t; } for (const f of this.up) { this.use('up', { uT: src, uR: [f.t.w, f.t.h] }); this.full(f, f.t.w, f.t.h); src = f.t; }
+    this.use('comp', { ...U, uS: this.out, uB1: this.dn[1].t, uB2: this.up[2].t, uCss: [this.cw, this.ch], uPix: [this.W, this.H] }); this.full(null, this.W, this.H);
+  }
+}
+
+/* ------------------------------------------------------------------
+   3. THE DAY
+   Everything on screen, the glass, the Mac and the iPhone, reads from
+   this one model. Finish time = 9:00 + meetings + tasks.
+   ------------------------------------------------------------------ */
+const EARLY_ACCESS_ENDPOINT = '';   // set to a URL that accepts POST {email} to collect sign-ups
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, ease = t => t * t * t * (t * (6 * t - 15) + 10);
+const lin = h => [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+const rnd = s => { const x = Math.sin(s * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const HR = V.H / 8.5, START = 540, END = 1050;
+const clock = (m, ap) => { m = Math.round(m); const h = Math.floor(m / 60) % 24, k = h % 12 || 12; return k + ':' + String(m % 60).padStart(2, '0') + (ap ? (h < 12 ? ' am' : ' pm') : ''); };
+const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : '');
+const KN = ['Deep', 'Steady', 'Small'], KC = ['d', 's', 'm'];
+
+const T = [], ix = {};
+const def = (id, n, k, m, x = {}) => { ix[id] = T.length; T.push({ id, n, k, m, ...x }); return T.length - 1; };
+def('memo', 'Board memo', 0, 120); def('pricing', 'Pricing model', 0, 75); def('hiring', 'Hiring notes', 1, 45); def('draft', 'Draft review', 1, 60);
+def('roadmap', 'Roadmap edits', 1, 90, { best: 'move' }); def('budget', 'Budget pass', 1, 75, { best: 'move' }); def('offsite', 'Offsite plan', 1, 100, { best: 'decline' });
+def('inbox', 'Inbox', 2, 60, { best: 'shorten', to: 15 }); def('dana', 'Reply to Dana', 2, 15); def('expenses', 'Expenses', 2, 20);
+def('quick', 'Quick look?', 0, 25); def('tom', '30 min for Tom', 1, 30); def('launch', 'Launch plan', 0, 90); def('notes', 'Partner notes', 1, 45);
+const KEEP = { memo: 120, pricing: 75, hiring: 45, draft: 60, inbox: 15, dana: 15, expenses: 20 }, ALL = {}; for (const k of ['memo', 'dana', 'roadmap', 'expenses', 'pricing', 'hiring', 'inbox', 'budget', 'draft', 'offsite']) ALL[k] = T[ix[k]].m;
+const pick = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]])), HEROSET = pick(ALL, ['memo', 'dana', 'roadmap', 'expenses', 'pricing', 'hiring', 'inbox']);
+const MEET = [{ n: 'Stand-up', at: 585, len: 30, s: -1 }, { n: 'Client review', at: 720, len: 60, s: 1 }, { n: '1:1 with Priya', at: 900, len: 30, s: -1 }];
+
+const coarse = matchMedia('(pointer:coarse)').matches, RM = matchMedia('(prefers-reduced-motion:reduce)'), RT = matchMedia('(prefers-reduced-transparency:reduce)');
+const small = Math.min(innerWidth, innerHeight) < 600;
+const sim = new Fluid(small ? 2000 : 3000, small ? .0365 : .0295);
+const PM = (1.5 - .82 * 2 * HR - .0052) / 390 / sim.area;          // particles per minute of work
+const day = { t: {}, rev: 60, ice: new Set(), touched: new Set(), revNow: 60, mode: 'pour' };
+const total = (d = day) => Object.values(d.t).reduce((a, b) => a + b, 0), used = () => 60 + day.rev + total(), LASTM = 930, finish = () => { let r = total(), t = START; for (const [a, l] of [[585, 30], [720, day.rev], [900, 30]]) { const g = Math.max(0, a - t); if (r <= g) return t + r; r -= g; t = Math.max(t, a) + l; } return t + r; }, over = () => finish() - END;
+const queue = []; let nextDrop = 0, clockT = 0;
+const y = m => (m - START) / 60 * HR;
+function blocks() { MEET[1].len = day.revNow; sim.blocks = MEET.map(m => ({ x0: m.s < 0 ? -.6 : -.32, x1: m.s < 0 ? .32 : .6, y0: y(m.at), y1: y(m.at + m.len) })); }
+function ranks() { const ids = Object.keys(day.t).map(k => ix[k]).sort((a, b) => T[a].k - T[b].k || a - b); ids.forEach((i, r) => { sim.rank[i] = r; shade[i] = r & 1; }); }
+const shade = new Float32Array(64), centre = T.map(() => null);
+function count() { const c = new Float32Array(64); for (let i = 0; i < sim.n; i++) if (sim.fate[i] === 0 && sim.wT[i] > 0 && (Math.abs(sim.x[i]) < .55 || sim.y[i] > 1.45)) c[sim.task[i]]++; return c; }
+function pour(id, min, x) { if (!queue.some(q => q.i === ix[id])) queue.push({ i: ix[id], n: Math.max(6, Math.round(min * PM)), x }); }
+function leave(i, how) {
+  if (how === 'decline') { for (let k = 0; k < sim.n; k++) if (sim.task[k] === i) { sim.fate[k] = 2; sim.wT[k] = 0; } return; }
+  let n = 0, X = 0, Y = 0; for (let k = 0; k < sim.n; k++) if (sim.task[k] === i) { n++; X += sim.x[k]; Y += sim.y[k]; } if (!n) return;
+  sim.holds.set(i, { x: X / n, y: Y / n, R: Math.max(.05, Math.sqrt(n * sim.area / Math.PI)), t: 0, out: how === 'left' ? -1 : 1 });
+}
+function trim(i, keep) { const own = []; for (let k = 0; k < sim.n; k++) if (sim.task[k] === i && !sim.fate[k]) own.push(k); own.sort((a, b) => sim.y[b] - sim.y[a]); for (let k = 0; k < own.length - keep; k++) { sim.fate[own[k]] = 2; sim.wT[own[k]] = 0; } }
+/* move the day to a new state. how: 'pour' | 'story' | 'instant' */
+function setDay(t, o = {}) {
+  const old = day.t; day.t = { ...t }; if (o.rev) day.rev = o.rev; day.ice = new Set(o.ice || []); ranks();
+  if (o.how === 'instant') { queue.length = 0; sim.holds.clear(); day.revNow = day.rev; blocks(); sim.settle(Object.entries(day.t).map(([k, m]) => ({ min: m, kind: T[ix[k]].k, id: ix[k] })), PM); for (let i = 0; i < 130; i++) sim.step(1 / 120); const lv = () => { for (let i = 0; i < 50; i++) sim.measure(); return sim.level - y(finish()); }; for (let z = 0; z < 3 && over() <= 0; z++) { const e = lv(); if (e < .05) break; let n = Math.min(sim.n * .04, e * .35 / sim.area) | 0; while (n-- > 0) sim.kill((Math.random() * sim.n) | 0); for (let i = 0; i < 36; i++) sim.step(1 / 120); } lv(); cal = clamp(sim.n / Math.max(1, total() * PM), .97, 1.03); lastBal = clockT + .4; }
+  else {
+    for (const k in old) if (!(k in day.t)) { const q = queue.findIndex(q => q.i === ix[k]); if (q >= 0) queue.splice(q, 1); if (o.how === 'story') leave(ix[k], T[ix[k]].best || 'decline'); }
+    for (const k in day.t) if (k in old) { if (day.t[k] < old[k]) trim(ix[k], Math.round(day.t[k] * PM)); } else pour(k, day.t[k]);
+  }
+  freezeAll(); ui();
+}
+function freezeAll() { const f = new Set([...day.ice].map(k => ix[k])); for (let i = 0; i < sim.n; i++) { const on = f.has(sim.task[i]) && sim.y[i] < 1.5 && Math.abs(sim.x[i]) < .5; if (!on) sim.iceT[i] = 0; else if (!sim.iceT[i]) sim.iceT[i] = .001; } }
+let seedX = 0, seedY = .3;
+function frost(dt) { if (!day.ice.size) return; const f = new Set([...day.ice].map(k => ix[k])); freezeT += dt * .75; for (let i = 0; i < sim.n; i++) if (f.has(sim.task[i]) && sim.iceT[i] < 1 && sim.y[i] < 1.5) { if (Math.hypot(sim.x[i] - seedX, sim.y[i] - seedY) < freezeT + rnd(i) * .06) sim.iceT[i] = 1; } } let freezeT = 0;
+/* spilled or missing liquid is quietly returned so the glass always tells the truth */
+let lastBal = 0, cal = 1, line = 0;
+function balance() {
+  if (day.mode === 'flood' || queue.length || clockT - lastBal < .22) return; lastBal = clockT; if (over() <= 0 && !sim.holds.size && sim.energy < .02 && total()) cal = clamp(cal + (y(finish()) - sim.level) * .05, .92, 1.2); const c = count(), need = {}, sur = [], live = new Set(Object.keys(day.t).map(k => ix[k])); let lack = 0;
+  for (const k in day.t) { const i = ix[k], d = Math.round(day.t[k] * PM * cal) - c[i]; if (d > 0) { need[i] = d; lack += d; } else if (d < -4) { let r = -d; for (let j = sim.n - 1; j >= 0 && r > 0; j--) if (sim.task[j] === i && !sim.fate[j] && sim.ice[j] < .1) { sur.push(j); r--; } } }
+  for (let j = 0; j < sim.n; j++) if (!live.has(sim.task[j]) && !sim.holds.has(sim.task[j]) && !sim.fate[j] && sim.wT[j] > 0) sur.push(j);
+  const ks = Object.keys(need); for (const j of sur) { while (ks.length && need[ks[0]] <= 0) ks.shift(); if (ks.length) { const i = +ks[0]; sim.task[j] = i; sim.kind[j] = T[i].k; need[i]--; lack--; } else { sim.fate[j] = 2; sim.wT[j] = 0; } }
+  if ((over() <= 0 || sim.level < 1.53) && lack > 0) { let r = lack > 90 ? 80 : 34; for (const k of ks) while (need[k] > 0 && r-- > 0) { need[k]--; const p = sim.add((Math.random() - .5) * .9, Math.max(sim.level + .012, .03), 0, 0, T[k].k, +k); if (p >= 0) sim.w[p] = .02; } }
+}
+function runQueue() {
+  if (!queue.length || clockT < nextDrop) return; const q = queue[0], R = Math.sqrt(q.n * sim.area / Math.PI), Y = Math.min(2.58 - R, 2.26); for (let i = 0; i < sim.n; i++) if (sim.y[i] > Y - R - .06 && Math.abs(sim.x[i]) < .8 && !sim.fate[i]) return;
+  queue.shift(); const T_ = T[q.i], X = q.x ?? (rnd(q.i * 3.1 + 2) - .5) * Math.max(0, .92 - 2 * R) * .8; sim.drop(q.n, X, Y, T_.k, q.i, -1.2); born[q.i] = clockT; nextDrop = clockT + .26 + R * .9;
+}
+const born = {};
+function stats() { // where each task's liquid currently is
+  const n = new Float32Array(64), X = new Float32Array(64), Y = new Float32Array(64); for (let i = 0; i < sim.n; i++) if (!sim.fate[i] && sim.wT[i] > 0) { const t = sim.task[i]; n[t]++; X[t] += sim.x[i]; Y[t] += sim.y[i]; }
+  for (let t = 0; t < T.length; t++) centre[t] = n[t] > 3 ? { x: X[t] / n[t], y: Y[t] / n[t], n: n[t] } : null;
+}
+
+/* ------------------------------------------------------------------
+   4. DIRECTION: scroll is the clock
+   ------------------------------------------------------------------ */
+const PAL = [ // minute of the day, sky, horizon, ground, sun, night
+  [345, '#0C182C', '#496C92', '#16212E', [.95, .60, .40], .42], [392, '#1E3C62', '#D79C86', '#26354A', [1.15, .74, .50], .26], [432, '#4B80AE', '#F3CBB0', '#566C84', [1.2, .92, .70], .10],
+  [520, '#A3C0D4', '#F4EEE5', '#D5DCE1', [1.10, 1.02, .92], 0], [660, '#BDD4E3', '#FBFAF7', '#E5EAED', [1.15, 1.10, 1.02], 0], [780, '#D9E7EE', '#FFFFFF', '#F0F3F5', [1.20, 1.18, 1.12], 0],
+  [850, '#C3DCEB', '#F4FAFD', '#DEE9F0', [1.12, 1.14, 1.16], 0], [930, '#D3DEDF', '#FFF7EA', '#EEEAE1', [1.2, 1.1, .92], 0], [990, '#CDC6B9', '#FFEBCD', '#E8DCC8', [1.3, 1.08, .78], 0],
+  [1045, '#C38F6C', '#FFCB8C', '#DCAC82', [1.5, .98, .52], 0], [1100, '#5E3240', '#EE8046', '#7A4132', [1.5, .72, .30], .35], [1170, '#170F18', '#5A2820', '#160D11', [1.0, .46, .22], .9],
+  [1250, '#060509', '#100B0E', '#050406', [.60, .50, .42], 1], [1500, '#070A12', '#122036', '#05070B', [.60, .58, .60], 1]].map(k => [k[0], lin(k[1]), lin(k[2]), lin(k[3]), k[4], k[5]]);
+function palette(t) { let i = 0; while (i < PAL.length - 2 && t > PAL[i + 1][0]) i++; const a = PAL[i], b = PAL[i + 1], f = clamp((t - a[0]) / (b[0] - a[0])), m = (p, q) => p.map((v, j) => lerp(v, q[j], f)); return { t: m(a[1], b[1]), h: m(a[2], b[2]), g: m(a[3], b[3]), s: m(a[4], b[4]), n: lerp(a[5], b[5], f) }; }
+const D0 = { yaw: 0, pitch: .07, dist: 3.6, tx: 0, ty: .72, tz: 0, ax: .5, ay: .5, tod: 600, az: 9, el: 9, dock: 0, ph: 0, team: 0, po: 0, txt: 0, etch: 0, wl: 0, melt: 0, ga: 1, yr: 0, grab: 0, frz: 0, now: 0 };
+const NS = 12, tall = matchMedia('(max-width:820px),(max-aspect-ratio:9/10)'); let W = innerWidth, H = innerHeight, port = tall.matches, foc = 1;
+const FOV = .56, YR = {};
+const mk = o => { const r = { ...D0, ...o }; if (r.az === 9) r.az = lerp(-1.1, 1.0, clamp((r.tod - 350) / 700)); if (r.el === 9) r.el = .13 + .80 * Math.sin(Math.PI * clamp((r.tod - 330) / 740)); return r; };
+const pm = () => port ? 1.5 : Math.max(1, 1.5 / (W / H));
+const pf = (h, w = .84) => { const F = H / 2 / Math.tan(FOV / 2); return Math.max(1.62 * F / (H * h), 1.1 * F / (W * w)); };
+const VIEW = [
+  p => mk({ yaw: lerp(-.20, -.11, p), pitch: lerp(.035, .08, p), dist: port ? pf(.44, .68) * lerp(1.04, 1, p) : lerp(3.75, 3.5, p) * pm(), ty: .71, ay: port ? Math.min(.578, ((capT[0] || H * .74) - 16) / H - .238) : .5, tod: lerp(352, 378, p), txt: 1, az: lerp(-.12, -.14, p), el: lerp(.045, .14, p) }),
+  p => mk({ yaw: lerp(.42, .62, p), pitch: lerp(.50, .30, p), dist: port ? pf(.47, .74) * lerp(.80, .96, p) : lerp(2.9, 3.35, p) * pm(), ty: port ? lerp(1.05, .82, p) : lerp(1.22, .92, p), ax: port ? .5 : .71, ay: port ? .40 : .47, tod: lerp(394, 418, p), wl: sm(.12, .3, p), az: -.45, el: .30 }),
+  p => dock({ tod: lerp(520, 545, p), az: -2.45, el: .72 }, 0),
+  p => { const a = { yaw: .46, pitch: .0, dist: 1.75, ty: .42, tod: 580 }, b = { yaw: -.32, pitch: .16, dist: 1.75, ty: 1.17, tod: 640 }, c = { yaw: .20, pitch: .08, dist: 3.3, ty: .74, tod: 680, etch: 1, wl: 1 }; const s = p < .5 ? ease(sm(.26, .44, p)) : 1 + ease(sm(.60, .78, p)); const m = s <= 1 ? mix(mk(a), mk(b), s) : mix(mk(b), mk(c), s - 1); m.yaw += (p - .5) * .10; m.dist *= port ? 1.35 + .35 * sm(.6, .78, p) : 1; m.ax = port ? .5 : lerp(.76, .69, sm(.6, .78, p)); m.ay = port ? lerp(.33, .37, sm(.6, .78, p)) : .5; m.az = lerp(-.55, -.2, p); return m; },
+  p => mk({ yaw: lerp(-.42, -.24, p), pitch: .10, dist: port ? pf(.55, .82) : lerp(2.75, 3.0, p) * pm(), ty: port ? .70 : .82, ax: port ? .5 : .32, ay: port ? .37 : .5, tod: lerp(775, 812, p), etch: 1, wl: 1, grab: 1 }),
+  p => mk({ yaw: lerp(.40, .22, p), pitch: .03, dist: lerp(1.95, 2.3, p) * (port ? 1.45 : pm()), ty: lerp(.50, .62, p), ax: port ? .5 : .69, ay: port ? .37 : .5, tod: lerp(830, 862, p), etch: .6, frz: 1 - sm(.55, .7, p) }),
+  p => mk({ yaw: lerp(.13, .05, p), pitch: .085, dist: port ? pf(.40, .60) : lerp(6.1, 5.7, p) * pm() * (H < 520 ? 1.3 : 1), ty: .72, ax: port ? .5 : .36, ay: port ? .66 : H < 520 ? .80 : .70, tod: lerp(922, 950, p), team: 1, ph: port ? sm(.36, .58, p) : 1 }),
+  p => dock({ tod: lerp(965, 985, p), az: 2.5, el: .62, ph: 2 }, 1),
+  p => mk({ yaw: lerp(.24, .10, p), pitch: lerp(.10, .145, p), dist: port ? pf(.52, .74) * lerp(1.05, 1, p) : lerp(4.7, 4.3, p) * pm(), ty: .70, ay: port ? .57 : .45, tod: lerp(1045, 1049, p), txt: 2, az: lerp(.03, .13, p), el: lerp(.19, .10, p), now: 1 }),
+  p => { const k = sm(.10, .74, p); return mk({ yaw: lerp(.05, 0, p), pitch: .05, dist: lerp(3.7, 2.7, sm(.1, .8, p)) * (port ? Math.max(1.5, 1.5 * .46 / (W / H)) : 1), ty: lerp(.62, .31, k), ax: port ? .5 : lerp(.60, .68, k), ay: port ? .36 : .5, tod: lerp(1075, 1240, sm(.05, .72, p)), melt: k, az: .5, el: .2, now: 1 }); },
+  p => year(p, 0), p => year(1, p)];
+function mix(a, b, t) { const o = {}; for (const k in a) o[k] = k === 'dist' ? Math.exp(lerp(Math.log(a[k]), Math.log(b[k]), t)) : lerp(a[k], b[k], t); return o; }
+/* the vessel becomes the app: solve the camera so the 3D glass lands exactly in its slot in the window */
+const macL = [{}, {}], phL = [{}, {}, {}];
+function layoutDevices() {
+  const L = port, pad = L ? 16 : clamp(W * .042, 20, 64);
+  { const w = L ? 372 : 1080, h = L ? 578 : 690, cw = L ? 0 : clamp(W * .225, 240, 360), av = W - pad * 2 - (L ? 0 : cw + 36), top = L ? 236 : 84; const s = Math.min(av / w, (H - top - (L ? 14 : 36)) / h, L ? 1.5 : 1.08); macL[0] = { x: L ? (W - w * s) / 2 : W - pad - w * s, y: L ? top : Math.max(top, (H - h * s) / 2 + 24), s, w, h, r: L ? 30 : 27, cw, slot: L ? [50, 84, 218, 330] : [318, 112, 343, 520] }; }
+  { const w = L ? 372 : 794, h = L ? 300 : 690, cw = L ? 0 : clamp(W * .205, 220, 330), ps = L ? Math.min(.84, W / 440) : Math.min((H - 130) / 876, .80), pw = 417 * ps, av = W - pad * 2 - (L ? 0 : cw + 30 + pw * .95), top = L ? (H < 720 ? 126 : 194) : 84; const s = Math.min(av / w, L ? H * .35 / h : (H - top - 36) / h, L ? 1.5 : 1.08);
+    macL[1] = { x: L ? (W - w * s) / 2 : pad + cw + 30, y: L ? top : Math.max(top, (H - h * s) / 2 + 20), s, w, h, r: L ? 30 : 27, cw, slot: L ? [110, 52, 153, 232] : [318, 112, 343, 520] };
+    phL[2] = { x: L ? (W - pw) / 2 : W - pad - pw, y: L ? top + h * s + 18 : (H - 876 * ps) / 2 + 26, s: ps }; const q = L ? Math.min(.88, W / 450, (H - 92) / 868) : Math.min((H - 130) / 876, .92); phL[1] = { x: L ? (W - 417 * q) / 2 : W - pad - 417 * q - W * .03, y: L ? H - 868 * q : (H - 876 * q) / 2 + 26, s: q }; phL[0] = { ...phL[1] }; }
+  document.documentElement.style.setProperty('--n0', macL[0].cw + 'px'); $$('.narrow').forEach((e, i) => { e.style.maxWidth = port ? '' : macL[i].cw + 'px'; });
+}
+function dock(o, i) { const m = macL[i], s = m.slot, h = s[3] * m.s, F = H / 2 / Math.tan(FOV / 2); return mk({ yaw: 0, pitch: 0, dist: 1.5 * F / h + .1, ty: .75, ax: (m.x + (s[0] + s[2] / 2) * m.s) / W, ay: (m.y + (s[1] + s[3] / 2) * m.s) / H, dock: 1, ...o }); }
+function winRect(i) { const m = macL[i], v = dock({}, i), F = H / 2 / Math.tan(FOV / 2), k = (v.dist + .42) / F, X = px => (px - v.ax * W) * k, Y = py => .75 - (py - v.ay * H) * k; return { r: [X(m.x), Y(m.y + m.h * m.s), X(m.x + m.w * m.s), Y(m.y)], rad: m.r * m.s * k }; }
+
+/* ------------------------------------------------------------------
+   5. THE SHELF: 365 marbles and one empty glass
+   ------------------------------------------------------------------ */
+const shelf = {};
+function buildShelf(R) {
+  const cols = port ? (W / H > .66 ? 23 : 16) : 31, rows = Math.ceil(366 / cols), sx = .97, sy = port ? 1.30 : 1.62, last = 364, rl = Math.floor(last / cols), cl = last % cols, k = port ? .010 : .0125, xm = (cols - 1) / 2;
+  const at = i => { const r = Math.floor(i / cols), c = i % cols; return [(c - cl) * sx, .31 + (rl - r) * sy, k * ((c - xm) ** 2 - (cl - xm) ** 2) * sx * sx]; };
+  const M = []; const avg = new Uint8Array(cols * rows * 4), S = [[.02, .13, .95], [1, .16, .07], [1, .72, .09]];
+  for (let i = 0; i <= 365; i++) {
+    const p = at(i), wk = i % 7 > 4, a = rnd(i + 1), b = rnd(i + 91), c = rnd(i + 407); const mood = .5 + .5 * Math.sin(i * .034 + 1.2), dom = a < .38 + .24 * mood ? 0 : a < .80 ? 1 : 2; let w = wk ? [.02 + .05 * a, .03 + .10 * b, .05 + .15 * c] : [0, 1, 2].map(q => q === dom ? .52 + .30 * b : .06 + .20 * rnd(i * 3 + q)); if (i === last) w = [.557, .30, .143]; const seed = i === last ? .37 : rnd(i + 13) * 6;
+    M.push({ p, w, seed, fin: Math.round(960 + rnd(i + 55) * 88), i }); const e = i === 365 ? 0 : (wk ? 150 : 215), q = (Math.floor(i / cols) * cols + i % cols) * 4; for (let j = 0; j < 3; j++) avg[q + j] = Math.min(255, (S[0][j] * w[0] + S[1][j] * w[1] + S[2][j] * w[2]) * e); avg[q + 3] = 255;
+  }
+  const g = []; const N = cols * 2; for (let r = 0; r < rows; r++) for (let s = 0; s < N; s++) {
+    const P = (u, z, dy) => { const c = lerp(-1.1, cols + .1, u); return [(c - .5 - cl + .5 - .5 + .5) * sx, .31 + (rl - r) * sy - .42 + dy, k * ((c - .5 - xm + .5 - .5 + .5) ** 2 - (cl - xm) ** 2) * sx * sx + z, 0, c + .5, r]; };
+    const a = s / N, b = (s + 1) / N, quad = (A, B, C, D) => g.push(...A, ...B, ...C, ...B, ...D, ...C), t = (q, v) => { q[3] = v; return q; };
+    quad(t(P(a, -.44, 0), .56), t(P(b, -.44, 0), .56), t(P(a, .44, 0), 1.44), t(P(b, .44, 0), 1.44)); quad(t(P(a, .44, 0), -1), t(P(b, .44, 0), -1), t(P(a, .44, -.055), -1), t(P(b, .44, -.055), -1));
+  }
+  R.shelfGeo(new Float32Array(g)); R.avgTex(cols, rows, avg);
+  Object.assign(shelf, { M, cols, rows, buf: new Float32Array(366 * 10), cx: (xm - cl) * sx, cy: .31 + (rl - (rows - 1) / 2) * sy, w: cols * sx, h: rows * sy, fill: 0, fillT: 0, order: M.map((_, i) => i) });
+}
+function year(p, q) {
+  const a = { yaw: 0, pitch: .05, dist: 2.7 * (port ? Math.max(1.5, 1.5 * .46 / (W / H)) : 1), tx: 0, ty: .31, ax: port ? .5 : .68, ay: port ? .36 : .5 }; const F = H / 2 / Math.tan(FOV / 2), room = i => { const t = port ? 84 : 86, b = (capT[i] || H * .7) - (port ? 26 : 34); const h = Math.max(H * .24, b - t); return [h, (t + h / 2) / H]; }, r0 = room(10), r1 = room(11), sh = shelf.h * .99, fit = Math.max(shelf.w * F / (W * (port ? .93 : .84)), sh * F / r0[0]), fj = Math.max(shelf.w * F / (W * .92), sh * F / r1[0]);
+  const e = sm(0, .88, p), z = Math.pow(e, .82); const c = ease(sm(.10, 1, p)); const j = ease(q);
+  return mk({ yaw: Math.sin(e * Math.PI) * .52 - (1 - e) * 0, pitch: lerp(.05, .015, e) + Math.sin(e * Math.PI) * .10, dist: Math.exp(lerp(Math.log(a.dist), Math.log(lerp(fit, fj, j)), z)), tx: lerp(0, shelf.cx, c), ty: lerp(.31, shelf.cy, c), tz: 0, ax: lerp(a.ax, .5, c), ay: lerp(a.ay, lerp(r0[1], r1[1], j), c), tod: lerp(1250, 1500, sm(.5, 1, p) * .3 + j * .7), yr: 1, ga: 0, az: lerp(.5, -.5, e), el: .2 });
+}
+
+/* ------------------------------------------------------------------
+   6. STAGE
+   ------------------------------------------------------------------ */
+const secs = $$('.sc'), bars = secs.map(s => ({ el: s, cap: s.querySelector('.cap'), extra: [...s.querySelectorAll('.cue,footer')] })); let tops = [], hs = [];
+let capT = [];
+function measurePage() { W = document.documentElement.clientWidth; H = $('#gl').clientHeight && !coarse ? innerHeight : (window.visualViewport && !coarse ? innerHeight : $('.pin').clientHeight || innerHeight); port = tall.matches; tops = secs.map(s => s.offsetTop); hs = secs.map(s => s.offsetHeight); capT = bars.map(b => b.cap.offsetTop); layoutDevices(); }
+function where(sy) { let i = 0; while (i < NS - 1 && sy >= tops[i + 1]) i++; const run = Math.max(1, hs[i] - H), l = sy - tops[i]; return l <= run ? i + clamp(l / run) * .5 : i + .5 + clamp((l - run) / H) * .5; } // i..i+.5 inside a scene, i+.5..i+1 between scenes
+const split = u => { const i = Math.min(NS - 1, Math.floor(u + 1e-6)), f = u - i; return i === NS - 1 ? { i, p: clamp(f * 2), t: 0 } : f <= .5 ? { i, p: f * 2, t: 0 } : { i, p: 1, t: f * 2 - 1 }; };
+function viewAt(u) { const { i, p, t } = split(u); if (t <= 0) return VIEW[i](p); const a = VIEW[i](1), b = VIEW[i + 1](0); if (Math.abs(b.az - a.az) > 3.3) b.az += b.az > a.az ? -6.283 : 6.283; const m = mix(a, b, ease(t)); if (i === 7) { m.ph = 2; m.po = ease(sm(0, .38, t)); if (t > .5) m.ph = 0; } return m; }
+let R, cam = {}, view, su = 0, uT = 0, scene = -1, key = '', last = 0, frame = 0, alive = false, idle = 0, fade = 0, load = 0, textMode = '', dprC = 1, qi = 0, qLock = 99; const QS = [.36, .43, .5, .58, .66, .75, .85, 1, 1.2, 1.4];
+function camera(v) { foc = H / 2 / Math.tan(FOV / 2); const cp = Math.cos(v.pitch), b = [Math.sin(v.yaw) * cp, Math.sin(v.pitch), Math.cos(v.yaw) * cp], r = [Math.cos(v.yaw), 0, -Math.sin(v.yaw)], u = [b[1] * r[2] - b[2] * r[1], b[2] * r[0] - b[0] * r[2], b[0] * r[1] - b[1] * r[0]]; cam = { p: [v.tx + b[0] * v.dist, v.ty + b[1] * v.dist, v.tz + b[2] * v.dist], r, u, b, ax: v.ax * W, ay: v.ay * H }; }
+function project(x, Y, z) { const d = [x - cam.p[0], Y - cam.p[1], z - cam.p[2]], q = v => d[0] * v[0] + d[1] * v[1] + d[2] * v[2], dep = -q(cam.b); return [cam.ax + q(cam.r) / dep * foc, cam.ay - q(cam.u) / dep * foc, dep]; }
+function unproject(sx, sy, z = .1) { const a = (sx - cam.ax) / foc, b = -(sy - cam.ay) / foc, d = [0, 1, 2].map(i => cam.r[i] * a + cam.u[i] * b - cam.b[i]), t = (z - cam.p[2]) / d[2]; return [cam.p[0] + d[0] * t, cam.p[1] + d[1] * t]; }
+
+const tcv = document.createElement('canvas'), tx = tcv.getContext('2d'); let trat = .33;
+function drawText(mode) { // headlines that live behind the glass, set to fill the width line by line
+  const hero = mode[0] === 'h', L = hero ? (port ? ['Your day', 'only holds', 'so much.'] : ['Your day only', 'holds so much.']) : (port ? ['5:25.', 'Done.'] : ['5:25.|Done.']); const f = s => hero ? `ultra-condensed 800 ${s}px system-ui, "Arial Narrow", sans-serif` : `ultra-expanded ${port ? 300 : 250} ${s}px system-ui, sans-serif`;
+  const w = 2048; if (!hero && !port) { tx.font = f(200); const m1 = tx.measureText('5:25.'), m2 = tx.measureText('Done.'), gp = .385, s = 200 * w * (.5 - gp / 2) / m2.width; tcv.width = w; tcv.height = Math.ceil(s * .80); tx.font = f(s); tx.fillStyle = '#fff'; tx.textBaseline = 'alphabetic'; tx.textAlign = 'right'; tx.fillText('5:25.', w * (.5 - gp / 2), s * .75); tx.textAlign = 'left'; tx.fillText('Done.', w * (.5 + gp / 2) - s * .05, s * .75); trat = tcv.height / w; R.image(R.txt, tcv, true); textMode = mode; return; } tcv.width = w; tcv.height = 1536; tx.textBaseline = 'alphabetic'; const rows = L.map(t => { tx.font = f(200); const m = tx.measureText(t), a = m.actualBoundingBoxLeft, b = m.actualBoundingBoxRight, s = Math.min(200 * (w - 24) / (a + b), 620); return { t, s, a: a * s / 200, up: s * .735, dn: s * .175 }; });
+  let h = 0; rows.forEach((r, i) => { h += r.up + (i ? r.s * .115 : 0); r.y = h; h += /[yg,]/.test(r.t) ? r.dn : 0; }); h = Math.ceil(h + 24); tcv.height = h; tx.textBaseline = 'alphabetic'; tx.fillStyle = '#fff'; for (const r of rows) { tx.font = f(r.s); tx.fillText(r.t, 12 + r.a, r.y + 8); } trat = h / w; R.image(R.txt, tcv, true); textMode = mode;
+}
+const lcv = document.createElement('canvas'), lx = lcv.getContext('2d'); let labKey = '';
+function drawLabels() { const k = MEET.map(m => m.n + Math.round(m.len)).join(); if (k === labKey) return; labKey = k; lcv.width = 1024; lcv.height = 768; lx.fillStyle = '#fff'; lx.textBaseline = 'middle'; MEET.forEach((m, i) => { lx.font = '640 41px system-ui, sans-serif'; lx.fillText(m.n, 4, i * 128 + 64); const w = lx.measureText(m.n).width; lx.font = '430 41px system-ui, sans-serif'; lx.fillText(clock(m.at) + (m.len > 44 ? ' to ' + clock(m.at + Math.round(m.len / 5) * 5) : ''), 22 + w, i * 128 + 64); }); lx.font = '620 60px system-ui, sans-serif'; for (let q = 1; q < 9; q++) lx.fillText(String((8 + q) % 12 + 1), (q - 1) * 128 + 6, 4 * 128 + 66); R.image(R.lab, lcv); }
+
+/* ---------- the story's script: which day should be in the glass right now ---------- */
+let playDay = null, asked = false;
+function script(i, p) {
+  if (i === 0) return ['a', HEROSET, { rev: 60, flood: 1 }]; if (i === 1) return ['b', ALL, { rev: 60, flood: 1 }];
+  if (i === 2) return ['c', null]; if (i === 3) return ['d', KEEP, { rev: 60 }]; if (i === 4) return ['e', KEEP, { rev: 60 }];
+  if (i === 5) return ['f', KEEP, { rev: 95 }]; if (i === 6) return ['g', KEEP, { rev: 95 }]; if (i === 7) return ['h', null]; if (i === 8) return ['i', KEEP, { rev: 95 }]; return ['i', KEEP, { rev: 95 }];
+}
+const CARDS = ['roadmap', 'budget', 'offsite', 'inbox'], ANSWER_AT = [.26, .44, .60, .76];
+/* keep a settled glass to come back to, so the cut between days costs nothing */
+const snaps = {};
+function keepGlass(k) { const o = { n: sim.n, t: JSON.stringify(day.t), rev: day.rev }; for (const f in sim) if (ArrayBuffer.isView(sim[f])) o[f] = sim[f].slice(); snaps[k] = o; }
+function bringBack(k, t, rev, ice) {
+  const o = snaps[k]; if (!o || o.t !== JSON.stringify(t) || o.rev !== rev) return false;
+  queue.length = 0; sim.holds.clear(); for (const f in o) if (ArrayBuffer.isView(o[f])) sim[f].set(o[f]); sim.n = o.n; day.t = { ...t }; day.rev = day.revNow = rev; day.ice = new Set(ice || []); ranks(); blocks(); for (let i = 0; i < 50; i++) sim.measure(); freezeAll(); ui(); return true;
+}
+function direct(i, p, jump) {
+  const [k, t, o = {}] = script(i, p); const how = jump || RM.matches ? 'instant' : 'story';
+  if (k !== key) {
+    const pk = key; if (pk === 'g' || pk === 'h') keepGlass(pk); key = k; day.touched.clear(); if (pk === 'h') playDay = { t: { ...day.t }, rev: day.rev, ice: [...day.ice] }; day.mode = o.flood && !RM.matches ? 'flood' : 'pour'; freezeT = 0;
+    if (k === 'c') { cardsDone.clear(); setDay(ALL, { rev: 60, how: jump || RM.matches ? 'instant' : '' }); }
+    else if (k === 'i' && pk === 'h') { fade = 1; if (!bringBack('g', t, o.rev)) setDay(t, { ...o, how: 'instant' }); }
+    else if (k === 'h' && pk === 'i') { const d = playDay || { t: { launch: 90, notes: 45 }, rev: 60, ice: [] }; fade = 1; if (!bringBack('h', d.t, d.rev, d.ice)) setDay(d.t, { rev: d.rev, ice: d.ice, how: 'instant' }); if (d.ice.length) freezeT = 9; }
+    else if (k === 'h') { const d = playDay || { t: { launch: 90, notes: 45 }, rev: 60, ice: [] }; setDay(d.t, { rev: d.rev, ice: d.ice, how: jump || RM.matches ? 'instant' : 'swap' }); if (d.ice.length) freezeT = 9; }
+    else if (k === 'a' && !jump && !RM.matches && pk !== '') { setDay(t, { ...o, how: 'story' }); }
+    else if (k === 'a' && !RM.matches) { queue.length = 0; sim.n = 0; nextDrop = clockT + 1.15; setDay(t, o); }
+    else setDay(t, { ...o, how: jump || RM.matches ? 'instant' : k === 'd' || k === 'e' || k === 'f' || k === 'g' || k === 'i' ? 'quiet' : 'story' });
+    asked = false; askReset(); inspector(); ui();
+  }
+  if (k === 'c') CARDS.forEach((c, n) => { if (p > ANSWER_AT[n] && !cardsDone.has(c)) answer(c, T[ix[c]].best); });
+  if (k === 'e' && !day.touched.has('rev')) { const r = Math.round(lerp(60, 95, sm(.18, .55, p)) / 5) * 5; if (r !== day.rev) { day.rev = r; ui(); } }
+  if (k === 'f' && !day.touched.has('ice')) { const want = p > .34; if (want !== day.ice.has('memo')) { want ? freeze('memo', 0, .3) : thaw('memo'); } }
+  if (k === 'f') { if (p > .60 && !day.t.quick) { day.t.quick = 25; T[ix.quick].k = 0; ranks(); sim.rank[ix.quick] = 1.5; pour('quick', 25, -.12); ui(); } if (p < .5 && day.t.quick) { delete day.t.quick; leave(ix.quick, 'decline'); ui(); } }
+  if (k === 'g' && p > .66 && !asked) { asked = true; say('no'); } if (k === 'g' && p < .4 && asked === true && !day.touched.has('ask')) { asked = false; askReset(); }
+  if (p > .02 && i === 9) { sim.holds.clear(); queue.length = 0; }
+}
+function freeze(id, x, Y) { day.ice.add(id); seedX = x; seedY = Y; freezeT = 0; freezeAll(); ui(); }
+function thaw(id) { day.ice.delete(id); freezeAll(); ui(); }
+
+/* ---------- Mac ---------- */
+const cardsDone = new Set(); let friday = 0, sel = 'pricing';
+function answer(id, verb) {
+  if (cardsDone.has(id)) return; cardsDone.add(id); const i = ix[id];
+  if (verb === 'shorten') { day.t[id] = T[i].to || Math.round(day.t[id] / 2 / 5) * 5; RM.matches ? setDay(day.t, { rev: day.rev, how: 'instant' }) : trim(i, Math.round(day.t[id] * PM)); } else { if (verb === 'move') friday += day.t[id]; delete day.t[id]; const q = queue.findIndex(q => q.i === i); if (q >= 0) queue.splice(q, 1); RM.matches ? setDay(day.t, { rev: day.rev, how: 'instant' }) : leave(i, verb); }
+  day.touched.add(id); ranks(); inspector(); ui();
+}
+function inspector() {
+  const el = $('#insp'); if (key !== 'c') { el.innerHTML = ''; return; } const left = CARDS.filter(c => !cardsDone.has(c));
+  if (!el.querySelector('.cards')) { el.innerHTML = `<div><h4 id="ih"></h4><p class="note" id="in"></p></div><div class="cards">${CARDS.map(c => { const t = T[ix[c]]; return `<div class="card" data-c="${c}"><header><i class="sw ${KC[t.k]}"></i><span>${t.n}</span><span>${dur(t.m)}</span></header><div class="verbs">${['move', 'shorten', 'decline'].map(v => `<button data-v="${v}" class="${t.best === v ? 'best' : ''}" aria-label="${v} ${t.n}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>`; }).join('')}</div><div class="likely" id="lkc" hidden><div class="beads"><span class="bead" style="width:38px;height:38px;background:radial-gradient(circle at 34% 26%,#7D97FF,#2340C8 58%,#14268A)"></span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="#11171F" stroke-width="1.600" stroke-linecap="round" aria-hidden="true"><path d="M1 6h15M12 1.500 16.500 6 12 10.500"/></svg><span class="bead" style="width:62px;height:62px;border:1.600px dashed #2340C8;background:radial-gradient(circle at 34% 26%,#7D97FF55,#2340C833 60%)"></span></div><div class="row"><span>You wrote</span><b>45 min</b></div><div class="row"><span>It usually takes you</span><b>1 h 15</b></div><p class="note" style="margin-top:6px">Pricing model is poured at its likely size.</p></div>`; el.querySelectorAll('.verbs button').forEach(b => b.onclick = () => answer(b.closest('.card').dataset.c, b.dataset.v)); }
+  el.querySelectorAll('.card').forEach(c => { const d = cardsDone.has(c.dataset.c); c.classList.toggle('done', d); c.classList.toggle('wait', !d && c.dataset.c !== left[0]); c.inert = d; });
+  $('#lkc').hidden = left.length > 0; $('#ih').textContent = left.length ? 'What gives?' : 'Everything fits'; $('#in').textContent = left.length ? 'These don’t fit under the brim.' : 'One of these was going to surprise you.';
+}
+const axis = $('#axis'); for (let m = START; m <= END; m += 60) axis.insertAdjacentHTML('beforeend', `<span style="bottom:${(m - START) / 510 * 100}%">${clock(m)}</span>`); axis.insertAdjacentHTML('beforeend', '<span class="end" style="bottom:100%">5:30</span>');
+const slot = $('#slot'), mtags = MEET.map(m => { const e = document.createElement('div'); e.className = 'mt'; slot.append(e); return e; }), strata = {}, mac = $('#mac'), phone = $('#phone');
+function ui() {
+  const f = finish(), o = f - END, K = [0, 0, 0], play = key === 'h'; for (const k in day.t) K[T[ix[k]].k] += day.t[k]; const txt = o > 0 ? 'Over by ' + dur(o) : !total() ? 'Nothing poured yet' : (f < LASTM ? 'Tasks done by ' : 'You finish at ') + clock(f);
+  $('#mt').textContent = play ? 'Tomorrow' : 'Thursday'; $('#ms').textContent = txt; $('#ms').className = o > 0 ? 'bad' : ''; K.forEach((v, i) => $('#k' + i).textContent = v ? dur(v) : '0'); $('#k3').textContent = dur(60 + day.rev);
+  const pc = Math.min(100, Math.round(used() / 510 * 100)); $('#pct').textContent = pc + '% full'; $('#sdt').textContent = play ? '' : clock(Math.min(f, 1439)); $('#fri').textContent = friday ? '+' + dur(friday) : ''; $('#sd').textContent = play ? 'Tomorrow' : 'Today'; $('#sn').textContent = play ? 'Saturday' : 'Friday';
+  $('#pd').textContent = play ? 'Tomorrow' : 'Thursday'; $('#pt').textContent = o > 0 ? 'Over by ' + dur(o) : !total() ? 'All clear' : (f < LASTM ? 'Tasks done by ' : 'Done by ') + clock(f); $('#pt').className = o > 0 ? 'bad' : ''; $('#ie').textContent = o > 0 ? '+' + dur(o) : clock(f); $('#il').style.setProperty('--lv', pc + '%');
+  for (const e of [$('#grab'), $('#mgrab')]) { e.setAttribute('aria-valuenow', day.rev); e.setAttribute('aria-valuetext', dur(day.rev)); } load = clamp(used() / 510, 0, 1.6);
+  for (const k in day.t) if (!strata[k]) { const b = document.createElement('button'), t = T[ix[k]]; b.className = 'st ' + KC[t.k]; b.dataset.k = k; b.style.opacity = 0; slot.append(b); strata[k] = b; b.onkeydown = e => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); spill(k); } }; b.onclick = e => { if (e.detail === 0) day.ice.has(k) ? thaw(k) : freeze(k, 0, centre[ix[k]]?.y || .3); }; }
+  for (const k in strata) { const b = strata[k], t = T[ix[k]]; if (!(k in day.t)) { b.remove(); delete strata[k]; continue; } b.innerHTML = `${t.n.replace(/</g, '&lt;')}<small>${dur(day.t[k])}</small>`; b.classList.toggle('ice', day.ice.has(k)); b.setAttribute('aria-label', `${t.n}, ${dur(day.t[k])}, ${KN[t.k]}${day.ice.has(k) ? ', frozen' : ''}. Enter to ${day.ice.has(k) ? 'thaw' : 'freeze'}, Delete to spill.`); }
+  $('#wl').textContent = o > 0 ? 'Over by ' + dur(o) : 'You finish at ' + clock(f);
+}
+function spill(k) { if (!(k in day.t)) return; const i = ix[k]; delete day.t[k]; day.ice.delete(k); leave(i, 'left'); ranks(); inspector(); ui(); }
+function setRev(v) { day.touched.add('rev'); day.rev = clamp(Math.round(v / 5) * 5, 30, 120); ui(); }
+for (const e of [$('#grab'), $('#mgrab')]) {
+  e.addEventListener('pointerdown', ev => { e.setPointerCapture(ev.pointerId); e._y = ev.clientY; e._r = day.rev; const a = project(0, 0, .1)[1], b = project(0, HR, .1)[1]; e._k = 60 / (a - b); ev.preventDefault(); });
+  e.addEventListener('pointermove', ev => { if (e._y != null) setRev(e._r + (e._y - ev.clientY) * e._k); }); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => e._y = null);
+  e.addEventListener('keydown', ev => { const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[ev.key]; if (d) { ev.preventDefault(); setRev(day.rev + d); } });
+}
+/* pick a task up with your hands: it comes out of the glass as liquid */
+const at = (X, Y) => { let b = -1, d = .02; for (let i = 0; i < sim.n; i++) { if (sim.fate[i]) continue; const q = (sim.x[i] - X) ** 2 + (sim.y[i] - Y) ** 2; if (q < d) { d = q; b = i; } } return b < 0 ? null : T[sim.task[b]].id; };
+let grab = null;
+slot.addEventListener('pointerdown', e => { const [X, Y] = unproject(e.clientX, e.clientY), st = e.target.closest('.st'), k = st ? st.dataset.k : at(X, Y); if (!k || !(k in day.t)) return; grab = { k, id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), X, Y, on: false }; grab.h = setTimeout(() => { if (grab && !grab.on) { day.ice.has(k) ? thaw(k) : freeze(k, X, Y); grab = null; if (navigator.vibrate) navigator.vibrate(12); } }, 480); });
+addEventListener('pointermove', e => {
+  idle = 0; ptr.x = e.clientX; ptr.y = e.clientY; if (!grab || e.pointerId !== grab.id) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+  if (!grab.on && Math.hypot(dx, dy) > 7) { clearTimeout(grab.h); if (day.ice.has(grab.k)) thaw(grab.k); grab.on = true; try { slot.setPointerCapture(e.pointerId); } catch { } slot.classList.add('drag'); const n = Math.max(8, day.t[grab.k] * PM); sim.holds.set(ix[grab.k], { x: grab.X, y: grab.Y, R: Math.sqrt(n * sim.area / Math.PI), user: 1, vx: 0, vy: 0 }); }
+  if (grab.on) { const [X, Y] = unproject(e.clientX, e.clientY), h = sim.holds.get(ix[grab.k]); if (h) { h.x = clamp(X, -1.1, 1.1); h.y = clamp(Y, 0, 2.4); } const r = $('#tmr').getBoundingClientRect(); grab.fri = e.clientX > r.left - 10 && e.clientX < r.right + 30 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12; $('#tmr').classList.toggle('over', grab.fri); }
+});
+function release() { if (!grab) return; clearTimeout(grab.h); if (grab.on) { const k = grab.k, i = ix[k], h = sim.holds.get(i); slot.classList.remove('drag'); $('#tmr').classList.remove('over'); if (h) { if (grab.fri) { friday += day.t[k]; delete day.t[k]; cardsDone.add(k); leave(i, 'left'); } else if (Math.abs(h.x) > .53 || h.y > 1.66) { delete day.t[k]; if (CARDS.includes(k)) cardsDone.add(k); sim.holds.delete(i); const s = Math.sign(h.x) || 1; for (let j = 0; j < sim.n; j++) if (sim.task[j] === i) { sim.vx[j] += s * .5; if (Math.abs(sim.x[j]) < .6) sim.x[j] = sim.px[j] = s * (.6 + Math.random() * .1); } lost[i] = clockT; } else sim.holds.delete(i); } ranks(); inspector(); ui(); } grab = null; }
+const lost = {}; addEventListener('pointerup', release); addEventListener('pointercancel', release);
+$$('[data-to]').forEach(b => b.onclick = () => scrollTo(0, tops[secs.findIndex(s => s.id === b.dataset.to)] + (b.dataset.to === 'year' ? hs[10] - H : 0)));
+$('#undo').onclick = () => { if (key === 'h') { playDay = null; friday = 0; setDay({ launch: 90, notes: 45 }, { rev: 60, how: 'swap' }); } else { cardsDone.clear(); friday = 0; $('#insp').innerHTML = ''; day.touched = new Set(CARDS); setDay(ALL, { rev: 60 }); inspector(); } };
+let nNew = 0; const addTask = (n, m, k) => { if (T.length > 60) { const o = T.findIndex((t, i) => t.own && !(t.id in day.t)); if (o < 0) return null; T[o] = { id: T[o].id, n, k, m, own: 1 }; day.t[T[o].id] = m; ranks(); return T[o].id; } const id = 'u' + (nNew++); def(id, n, k, m, { own: 1 }); centre.push(null); day.t[id] = m; ranks(); return id; };
+$('#add').onclick = () => { const id = addTask('New task', 30, 1); if (id) { pour(id, 30); ui(); } };
+
+/* ---------- iPhone ---------- */
+let pk = 1, pmn = 30; const MINS = [15, 30, 45, 60, 90];
+$('#mins').innerHTML = MINS.map(m => `<button type="button" data-m="${m}" aria-pressed="${m === 30}">${m < 60 ? m + 'm' : m === 60 ? '1h' : '1½h'}</button>`).join(''); $('#kinds').innerHTML = KN.map((n, i) => `<button type="button" data-k="${i}" aria-pressed="${i === 1}"><i class="sw ${KC[i]}"></i>${n}</button>`).join('');
+const press = (box, b) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+const LEARN = /deck|memo|model|draft|plan|report|proposal|slides|write|spec|brief|strategy|budget/i, likely = (n, m, k) => LEARN.test(n) || k === 0 ? Math.round(m * 1.5 / 5) * 5 : m;
+function hint() { const n = $('#what').value.trim(), L = likely(n, pmn, pk); $('#lk').textContent = L > pmn ? `You usually need ${dur(L)} for this. Brim pours that.` : 'Pick a time and a kind, then pour.'; }
+$('#mins').onclick = e => { const b = e.target.closest('button'); if (b) { pmn = +b.dataset.m; press($('#mins'), b); hint(); } }; $('#kinds').onclick = e => { const b = e.target.closest('button'); if (b) { pk = +b.dataset.k; press($('#kinds'), b); hint(); } };
+$('#what').oninput = e => { const m = /(\d+(?:\.\d+)?)\s*(h|hr|hour|m|min)/i.exec(e.target.value); if (m) { const v = /^h/i.test(m[2]) ? m[1] * 60 : +m[1]; if (v >= 5 && v <= 240) { pmn = v; press($('#mins'), $(`#mins [data-m="${v}"]`)); } } hint(); };
+const flights = [], NAMES = [['Write the brief', 'Think through pricing', 'Launch plan'], ['Review the draft', 'Prep for Monday', 'Partner notes'], ['Book the train', 'Send invoice', 'Reply to Ana']]; let nm = 0;
+$('#pour').onsubmit = e => {
+  e.preventDefault(); const raw = $('#what').value.replace(/\b\d+(?:\.\d+)?\s*(h|hr|hrs|hours?|m|mins?|minutes?)\b/i, '').trim() || NAMES[pk][nm++ % 3], m = Math.round(likely(raw, pmn, pk) / 5) * 5, k = pk, r = $('.go').getBoundingClientRect(), a = project((Math.random() - .5) * .3, 1.95, .1); $('#what').value = ''; hint();
+  const id = addTask(raw, m, k); if (!id) return; ui(); if (RM.matches) { setDay(day.t, { rev: day.rev, ice: [...day.ice], how: 'instant' }); return; } hold1.add(id); flights.push({ id, m, k, t: 0, x0: r.left + r.width / 2, y0: r.top + r.height / 2, x1: a[0], y1: a[1], r: Math.max(13, Math.sqrt(m * PM * sim.area / Math.PI) * foc / a[2] * .70) }); if (coarse && document.activeElement) document.activeElement.blur();
+};
+const hold1 = new Set();
+function askReset() { const a = $('#ask'); a.classList.remove('said'); if (day.t.tom) { delete day.t.tom; leave(ix.tom, 'decline'); } $('#sp').nextElementSibling?.remove(); }
+function say(w) { const a = $('#ask'); asked = true; a.classList.add('said'); $('#sp').nextElementSibling?.remove(); if (w === 'no') { if (day.t.tom) { delete day.t.tom; leave(ix.tom, 'move'); } $('#sb').textContent = 'Sent to Tom'; $('#sp').textContent = '“Today’s full to 5:25. Friday at 10 has room. Want it?”'; } else { day.t.tom = 30; ranks(); RM.matches ? setDay(day.t, { rev: day.rev, how: 'instant' }) : pour('tom', 30, .1); $('#sb').textContent = 'Over the brim by 25 min'; $('#sp').textContent = 'It would have fit your calendar. It doesn’t fit your day.'; $('#sp').insertAdjacentHTML('afterend', '<button class="pri" type="button">Offer Friday instead</button>'); $('#sp').nextElementSibling.onclick = () => say('no'); } ui(); }
+$('#no').onclick = () => { day.touched.add('ask'); say('no'); }; $('#yes').onclick = () => { day.touched.add('ask'); say('yes'); };
+
+/* ---------- press and hold to freeze ---------- */
+const frz = $('#frz'); let hp = 0, hd = false; const hdn = e => { hd = true; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') { hd = false; return; } e.preventDefault(); } }, hup = () => hd = false; frz.addEventListener('pointerdown', hdn); frz.addEventListener('keydown', hdn); for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'keyup', 'blur']) frz.addEventListener(n, hup); frz.addEventListener('contextmenu', e => e.preventDefault()); slot.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- glass interface elements, bent by the renderer ---------- */
+const glass = $$('[data-glass]').map(el => { const g = el.dataset.glass, n = (k, d) => { const m = new RegExp('(?:^| )' + k + '([\\d.]+)').exec(g); return m ? +m[1] : d; }; el._a = 1; return { el, r: n('r', 20), b: n('b', .4), t: n('t', .16), mac: el.dataset.in === 'mac' }; });
+const TEAM = [['Mia', .62], ['Leo', .88], ['Ana', .44], ['Sam', .97]], teamTags = TEAM.map(([n]) => { const e = document.createElement('div'); e.className = 'tag'; e.textContent = n; e.style.cssText = 'opacity:0;font-size:14px;font-weight:560'; $('#pins').append(e); return e; });
+const dropTags = {}, ptr = { x: -1, y: -1, lx: 0, ly: 0 };
+const setA = (e, a) => { a = Math.round(a * 100) / 100; if (e._o !== a) { e._o = a; e.style.opacity = a; if (e._v !== undefined || a <= 0) { const v = a > .01; if (e._v !== v) { e._v = v; e.style.visibility = v ? 'visible' : 'hidden'; } } } };
+
+/* ---------- each frame ---------- */
+function tick(now) {
+  requestAnimationFrame(tick); if (!alive) return; const raw = last ? now - last : 16; frame++; idle += raw; if (idle > 9000 && frame % 2 && sim.energy < .004) return; last = now; const dt = Math.min(.05, raw / 1000); clockT += dt; adapt(raw);
+  const target = uT, jump = Math.abs(target - su) > 1.6; if (jump) { fade = 1; su = target; } else su += (target - su) * (1 - Math.exp(-dt * 8.5)); if (Math.abs(target - su) < 1e-5) su = target; fade = Math.max(0, fade - dt * 2.2);
+  let u = su, cut = 0; if (RM.matches) { const s = split(target); u = s.t > 0 ? (s.t < .5 ? s.i + .5 : s.i + 1) : target; if (s.i !== 9 && s.i !== 10) { const q = split(u); u = q.i + (q.t > 0 ? .5 : .26); if (q.i === 3) u = 3 + q.p * .5; } cut = s.t > 0 ? sm(0, .8, 1 - Math.abs(s.t * 2 - 1)) : 0; }
+  const S = split(target); if (S.i === 7 && S.t > 0) cut = Math.max(cut, sm(.36, .48, S.t) * (1 - sm(.52, .66, S.t))); const near = S.t > .5 ? S.i + 1 : S.i, np = S.t > .5 ? 0 : S.p; view = viewAt(u); direct(near, np, jump || scene < 0); scene = near; const v = view; camera(v);
+  const beats = $('#inside .beats'), bi = near === 3 ? (np < .35 ? 0 : np < .69 ? 1 : 2) : 0; [...beats.children].forEach((e, i) => { e.classList.toggle('on', i === bi); e.classList.toggle('off', i < bi); });
+  // physics
+  const active = v.melt < .5 && v.yr < .5; day.revNow += clamp(day.rev - day.revNow, -dt * 60, dt * 34); if (RM.matches) day.revNow = day.rev; blocks();
+  if (active) {
+    if (key === 'b' && !queue.length && clockT > nextDrop + .55 && sim.n < sim.max * .82) { const c = ['budget', 'draft', 'offsite', 'inbox', 'roadmap', 'hiring'][(Math.random() * 6) | 0]; queue.push({ i: ix[c], n: Math.round(T[ix[c]].m * PM * .62), x: (Math.random() - .5) * .5 }); }
+    runQueue(); for (const [i, h] of sim.holds) { if (h.user) continue; h.t += dt; const e = h.t; if (e < .75) h.y += (2.05 - h.y) * (1 - Math.exp(-dt * 6)); else { h.y += (2.12 - h.y) * dt * 3; h.x += h.out * dt * (e - .6) * 3.6; } if (e > 2.4) { for (let k = 0; k < sim.n; k++) if (sim.task[k] === i) { sim.fate[k] = 2; sim.wT[k] = 0; } sim.holds.delete(i); } }
+    if (hd && v.frz > .5) { hp = Math.min(1, hp + dt * 1.25); if (hp >= 1 && !day.touched.has('ice')) { day.touched.add('ice'); freeze('memo', 0, .3); } } else hp = Math.max(0, hp - dt * 2.4); frz.style.setProperty('--p', day.ice.has('memo') ? 1 : hp);
+    const w = unproject(ptr.x, ptr.y), st = sim.stir; if (ptr.x >= 0 && !coarse) { st.vx = lerp(st.vx, clamp((w[0] - st.x) / dt, -3, 3), .5); st.vy = lerp(st.vy, clamp((w[1] - st.y) / dt, -3, 3), .5); st.x = w[0]; st.y = w[1]; st.on = clamp(Math.hypot(st.vx, st.vy) * 1.4 - .05) * (grab && grab.on ? 0 : 1); }
+    acc += dt; let n = 0; while (acc > 1 / 120 && n < 3) { sim.step(1 / 120); acc -= 1 / 120; n++; } if (n === 3) acc = 0; sim.measure(); frost(dt); balance(); stats(); { const o = over() > 0 || queue.length || sim.holds.size, tgt = o ? Math.min(sim.level, 1.52) : y(finish()); line += (tgt - line) * (1 - Math.exp(-dt * 5)); }
+    for (const i in lost) if (clockT - lost[i] > 4) delete lost[i];
+  }
+  // flights from iPhone to Mac
+  const DR = [], DC = []; for (let i = flights.length - 1; i >= 0; i--) { const f = flights[i]; f.t += dt / .82; const e = f.t; const q = t => { t = clamp(t); const s = t * t * (3 - 2 * t); return [lerp(f.x0, f.x1, s), lerp(f.y0, f.y1, s) - Math.sin(Math.PI * t) * H * .16]; }; const g = sm(0, .16, e) * (1 - sm(.93, 1.02, e)); [[0, 1], [.05, .62], [.095, .40]].forEach(([l, s]) => { const [X, Y] = q(e - l); DR.push(X, Y, f.r * g * s, 0); DC.push(...[[.05, .16, .95], [1, .20, .10], [1, .72, .12]][f.k]); }); if (e > 1) { flights.splice(i, 1); hold1.delete(f.id); if (f.id in day.t && key === 'h') pour(f.id, f.m, clamp(unproject(f.x1, f.y1)[0], -.2, .2)); } }
+  paint(v, dt, S, cut, DR, DC, now);
+}
+const veil = S => { const g = i => i >= 3 && i <= 5 ? 1 : 0, c = bars[S.i].cap, a = lerp(g(S.i), g(Math.min(11, S.i + 1)), S.t); if (a < .01) return [0, 1, 0]; const top = (a > .5 && !g(S.i) ? bars[S.i + 1].cap : c).getBoundingClientRect().top; return [top - 70, top + 26, a * .94]; };
+let acc = 0, jf = 0; const JIT = Array.from({ length: 16 }, (_, i) => [2, 3].map(b => { let f = 1, r = 0, n = i + 1; while (n) { f /= b; r += f * (n % b); n = Math.floor(n / b); } return r - .5; }));
+function paint(v, dt, S, cut, DR, DC, now) {
+  const P = palette(v.tod), night = P.n, el = v.el, az = v.az, sun = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)], t = RM.matches ? 3 : now / 1000, root = document.documentElement.style;
+  const light = v.tod < 462 || v.tod > 1066; if (light !== paint.l) { paint.l = light; root.setProperty('--fg', light ? '#F5F1EA' : '#0E141B'); root.setProperty('--bgc', light ? '#141C28' : '#F7F8F8'); }
+  const tod = v.yr ? (v.tod > 1400 ? 352 : 1260) : v.tod, ts = v.yr && S.i >= 10 ? (S.i === 11 ? 'Tomorrow' : 'All year') : clock(tod, 1); if (ts !== paint.c) { paint.c = ts; $('#now').textContent = ts; } $('#clock').style.setProperty('--lv', clamp(sim.level / 1.5) * 100 + '%');
+  // captions
+  bars.forEach((b, i) => { let a = 0; if (i === S.i) a = S.t > 0 ? 1 - sm(.02, .24, S.t) : 1; else if (i === S.i + 1 && S.t > 0) a = sm(.74, .97, S.t); if (i === 10 && S.i === 9) a = 0; if (S.i === 10 && i === 10 && S.t === 0) a = sm(.74, .92, S.p); if (i === 11 && S.i === 11) a = 1; if (port && i === 6 && S.i === 6) a *= 1 - sm(.34, .44, S.p); if (b._a !== a) { b._a = a; b.cap.style.opacity = a; b.cap.classList.toggle('off', a < .5); if (!RM.matches) b.cap.style.transform = a < 1 ? `translateY(${((1 - a) * (i === S.i ? -14 : 14)).toFixed(1)}px)` : ''; b.extra.forEach(e => { e.style.opacity = a; e.classList.toggle('off', a < .5); }); } }); $('#form')._a = bars[11]._a || 0;
+  // devices
+  const di = su > 4.5 ? 1 : 0, k = v.dock, ma = sm(.90, .995, k), m = macL[di]; if (mac.dataset.c !== (di ? 'play' : 'choose')) { mac.dataset.c = di ? 'play' : 'choose'; } mac.style.width = m.w + 'px'; $('#insp').style.display = di && !port ? 'none' : '';
+  if (!port) $('.dayhd').style.right = di ? '64px' : '308px'; const mt = `translate3d(${m.x}px,${m.y}px,0) scale(${m.s})`; if (mac._t !== mt) mac.style.transform = mac._t = mt; mac._v = mac._v ?? false; setA(mac, ma); mac.classList.toggle('on', ma > .6); mac.classList.toggle('edit', di === 1); mac.inert = ma < .6;
+  const ph = v.ph; phone._v = phone._v ?? false; { const a = phL[1], b = phL[2], q = clamp(ph - 1), inn = clamp(ph), rise = (1 - ease(inn) + v.po) * (H * 1.1), pt = `translate3d(${lerp(a.x, b.x, q)}px,${lerp(a.y, b.y, q) + rise}px,0) scale(${lerp(a.s, b.s, q)})`; const vis = inn > .02 && v.po < .99; if (phone._vis !== vis) { phone._vis = vis; phone.style.visibility = vis ? 'visible' : 'hidden'; phone.inert = !vis; } if (vis && phone._t !== pt) phone.style.transform = phone._t = pt; const md = ph > 1.5 ? 'pour' : 'ask'; if (phone.dataset.mode !== md) phone.dataset.mode = md; phone.classList.toggle('on', inn > .8 && v.po < .1); if (vis) $('#pn').textContent = clock(v.tod); }
+  // labels in the Mac glass
+  if (ma > .01) { const s = m.slot, list = Object.keys(strata).map(q => ({ q, c: centre[ix[q]] })).filter(o => o.c).sort((a, b) => sim.rank[ix[a.q]] - sim.rank[ix[b.q]]); const gap = port ? (di ? 12 : 15) : 20.5, zones = sim.blocks.map(B => [B.y0 / 1.5 * s[3] - gap * .5, B.y1 / 1.5 * s[3] + gap * .5]), topY = s[3] - gap * .4;
+    const up = Y => { for (const z of zones) if (Y > z[0] && Y < z[1]) Y = z[1]; return Y; }, down = Y => { for (let i = 2; i >= 0; i--) if (Y > zones[i][0] && Y < zones[i][1]) Y = zones[i][0]; return Y; };
+    let py = -99; for (const o of list) { o.y = up(Math.max(o.c.y / 1.5 * s[3], py + gap)); py = o.y; } let lim = topY; for (let i = list.length - 1; i >= 0; i--) { if (list[i].y > lim) list[i].y = down(lim); lim = list[i].y - gap; }
+    for (const o of list) { const b = strata[o.q]; b._y = b._y == null ? o.y : lerp(b._y, o.y, 1 - Math.exp(-dt * 7)); b.style.transform = `translateY(${(s[3] - b._y).toFixed(1)}px)`; setA(b, hold1.has(o.q) || sim.holds.has(ix[o.q]) || queue.some(q => q.i === ix[o.q]) || o.c.y > sim.level + .1 ? 0 : 1); } for (const q in strata) if (!centre[ix[q]]) setA(strata[q], 0);
+    const ly = s[1] + s[3] * (1 - line / 1.5), L = $('#lvl'); L.style.transform = `translateY(${ly.toFixed(1)}px)`; const o = over(), lt = o > 0 ? 'Over ' + dur(o) : clock(finish()); if (L._x !== lt) { L._x = lt; L.textContent = lt; L.classList.toggle('bad', o > 0); } const B = sim.blocks[1]; mtags.forEach((e, z) => { const m_ = MEET[z], q = sim.blocks[z], t_ = `${m_.n}<small>${clock(m_.at)}${m_.len > 44 ? ' to ' + clock(m_.at + Math.round(m_.len / 5) * 5) : ''}</small>`; if (e._t !== t_) e.innerHTML = e._t = t_; e.style.left = m_.s < 0 ? s[2] * .060 + 'px' : s[2] * .215 + 'px'; const hh = (q.y1 - q.y0) / 1.5 * s[3]; e.style.transform = `translateY(${(s[3] * (1 - q.y1 / 1.5) + Math.min(hh / 2, 17)).toFixed(1)}px)`; }); $('#mgrab').style.transform = `translateY(${(s[1] + s[3] * (1 - B.y1 / 1.5)).toFixed(1)}px)`; }
+  // pins on the 3D glass
+  const pin = (e, x, Y, z, a, ox = 0, oy = 0) => { e._v = e._v ?? true; setA(e, a); if (a > .01) { const q = project(x, Y, z); e.style.transform = `translate3d(${(q[0] + ox).toFixed(1)}px,${(q[1] + oy).toFixed(1)}px,0)`; } };
+  const wl = $('#wl'); { const a = v.wl * (1 - sm(.2, .5, k)), q = project(.545, clamp(line, .02, 1.53), .12), w = wl.offsetWidth; wl._a = a; wl._v = wl._v ?? true; setA(wl, a); wl._r = null; if (a > .01) { const x = Math.min(q[0] + 28, W - w - 12), Y = Math.max(q[1] - 19, port ? 70 : 0); wl.style.transform = `translate3d(${x.toFixed(1)}px,${Y.toFixed(1)}px,0)`; if (a > .3) wl._r = [x, Y, x + w, Y + 38]; } }
+  const g = $('#grab'), ga = v.grab * (S.t > 0 && S.i === 4 ? 1 - sm(0, .3, S.t) : 1); pin(g, .02, sim.blocks[1].y1, .2, sm(.8, 1, ga)); g.firstElementChild._a = sm(.8, 1, ga); g.inert = ga < .8; const cz = centre[ix.memo]; pin(frz, 0, cz ? Math.min(cz.y, .4) : .3, .17, sm(.8, 1, v.frz) * (day.ice.has('memo') ? 0 : 1)); frz.inert = v.frz < .8;
+  teamTags.forEach((e, i) => { const c = [-2.35, -1.05, 1.05, 2.35][i], q = project(c, -.11, -1.4); const vis = H > 520 && q[0] > 20 && q[0] < W - 40 && (port || q[0] < phL[1].x - 40); pin(e, c, 1.5, -1.55, sm(.7, 1, v.team) * (vis ? .85 : 0), -12, -30); });
+  /* names on falling tasks: the newest wins its spot, older ones step aside rather than overlap */
+  const taken = wl._r ? [wl._r] : []; for (const i of T.map((_, i) => i).sort((a, b) => (born[b] ?? -1) - (born[a] ?? -1))) {
+    const b = born[i], c = centre[i], age = b == null ? 99 : clockT - b, a = c && k < .3 && su < 2.2 && !v.yr ? sm(0, .12, age) * (1 - sm(1.25, 1.8, age)) : 0; let e = dropTags[i];
+    if (a > .01 && !e) { e = dropTags[i] = document.createElement('div'); e.className = 'tag drop'; $('#pins').append(e); } if (!e) continue; if (a <= .01) { e._k = null; setA(e, 0); continue; }
+    if (e._n !== T[i].n) { e._n = T[i].n; e.innerHTML = `${T[i].n}<small>${dur(T[i].m)}</small>`; e._w = 0; } if (!e._w) { e._w = e.offsetWidth / 2 + 5; e._h = e.offsetHeight / 2 + 3; }
+    const q = project(c.x, c.y, .2), x0 = q[0] - e._w, x1 = q[0] + e._w, y0 = q[1] - e._h, y1 = q[1] + e._h, free = !taken.some(t => x0 < t[2] && x1 > t[0] && y0 < t[3] && y1 > t[1]); if (free) taken.push([x0, y0, x1, y1]);
+    e._k = e._k == null ? +free : e._k + (free - e._k) * (1 - Math.exp(-dt * 16)); e.style.transform = `translate3d(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px,0) translate(-50%,-50%)`; setA(e, a * sm(78, 120, q[1]) * e._k); }
+  // light and glass
+  const q = QS[qi], K = R.sc.w / W; drawLabels(); R.field(sim, shade); const txt = v.txt > 0 ? (v.txt > 1 && su > 4 ? 'd' : 'h') : ''; const want = (su > 4 ? 'd' : 'h') + (port ? 'p' : 'l'); if (want !== textMode) drawText(want);
+  const ta = su > 4 ? clamp(v.txt / 2) : clamp(v.txt), tz = -1.1, hero = want[0] === 'h', mg = port ? .045 : .042, e0 = unproject(W * mg, cam.ay, tz), e1 = unproject(W * (1 - mg), cam.ay, tz), TW = clamp(e1[0] - e0[0], .5, 12), TH_ = TW * trat, tcx = (e0[0] + e1[0]) / 2, tsh = hero || port ? 0 : TW * .016;
+  let tw = TW, tl = tcx + tsh - TW / 2, tb = hero ? .70 - TH_ * .46 : .74 - TH_ / 2;
+  if (port) { /* the headline hangs below the bar and stops at the floor, or at the rim of the glass at dusk */ const top = unproject(W / 2, 84, tz)[1], low = hero ? -.05 : unproject(W / 2, project(0, 1.5, .2)[1] - 2, tz)[1]; tw = TW * clamp((top - low) / TH_, .3, 1); tl = e0[0]; tb = top - tw * trat; }
+  const col = hero ? lin('#F7F3EC') : lin('#2B1206'); const wr = winRect(di), sd = (night > .5 ? 1 : 0);
+  const J = JIT[jf++ & 15], P0 = [cam.ax * K, R.sc.h - cam.ay * K]; if (hero && !port && capT[0]) { const full = W * (1 - 2 * mg), av = capT[0] - 14 - Math.min(104, H * .145), w_ = Math.min(full, av / trat), bot = capT[0] - 14 - Math.max(0, av - w_ * trat) * .5; tw = TW * w_ / full; tl = e0[0]; tb = unproject(cam.ax, bot, tz)[1]; }
+  const U = { uP0: P0, uJ: J, uPP: [P0[0] + J[0], P0[1] + J[1]], uCam: cam.p, uBasis: [...cam.r, ...cam.u, ...cam.b], uFoc: foc * K, uTime: t % 1000, uSun: sun, uSunC: P.s, uSkyT: P.t, uSkyH: P.h, uGnd: P.g, uNight: night, uGlow: v.yr > .5 ? .07 : v.tod < 520 ? .55 : 1 - .82 * night, uDisc: v.yr ? 0 : (v.tod < 600 ? 1 - sm(420, 470, v.tod) : sm(985, 1035, v.tod)) * (1 - v.dock) * (1 - sm(.2, .6, v.melt)), uBlk: sim.blocks.flatMap(b => [Math.max(b.x0, -.51), b.y0, Math.min(b.x1, .51), b.y1]), uBlkS: [1 - ma, 0, 0, 0, 1 - ma, 0, 0, 0, 1 - ma, 0, 0, 0], uIceT: day.ice.size || sim.ice[0] > 0 ? 1 : 0, uLevel: sim.level, uNow: sim.level + .01, uNowA: v.now * .9, uMelt: v.melt, uTeam: v.team, uWin: wr.r, uWinC: lin('#F7F8F9'), uWinA: sm(.12, .62, k), uWinR: wr.rad, uTR: [tl, tb, tl + tw, tb + tw * trat], uTC: [...col, ta * (hero ? .96 : .92)], uTZ: tz, uHQ: q * dprC > .8 ? 1 : 0, uTeamL: TEAM.map(a => a[1]), uMix: [.557, .30, .143], uGA: v.ga, uEtch: v.etch, uHold: [-1.0, 1.0, sim.holds.size || su < 2.6 || Object.keys(lost).length ? 1 : 0], uLabL: Math.max(0, Math.log2(1024 / (.8 * foc * K / v.dist)) - .3), uTxtL: Math.max(0, Math.log2(2048 / (TW * foc * K / (v.dist + 1.1))) - .4), uLum: lerp(.105, .40, Math.min(1, night * 1.6)) };
+  if (v.yr > .5) { U.uMelt = 0; U.uGA = 0; U.uTC[3] = 0; } R.scene(U); if (v.melt <= 0 && v.yr < .5 && !day.ice.has('x')) R.beads(U, sim.bubbles);
+  if (v.yr > .5) { shelf.fill += (shelf.fillT - shelf.fill) * dt * 1.6; const pull = Math.log(v.dist / 2.7) / Math.log(20), M = shelf.M, ds = M.map(a => { const d = [a.p[0] - cam.p[0], a.p[1] - cam.p[1], a.p[2] - cam.p[2]]; return d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; }); shelf.order.sort((a, b) => ds[b] - ds[a]); const B = shelf.buf; let j = 0; const reach = 1.2 + Math.pow(clamp(pull), 1.25) * 46;
+    for (const i of shelf.order) { const a = M[i], d = Math.hypot(a.p[0], a.p[1] - .31), vis_ = i === 364 ? 1 : clamp((reach - d) / (1.5 + d * .2)); B[j++] = a.p[0]; B[j++] = a.p[1]; B[j++] = a.p[2]; B[j++] = .42; B[j++] = a.w[0]; B[j++] = a.w[1]; B[j++] = a.w[2]; B[j++] = a.seed; B[j++] = i === 365 ? 2 : vis_; B[j++] = i === 365 ? shelf.fill : 1 + (shelf.hot === i ? 1.6 : 0) + .25 * Math.sin(t * .8 + a.seed * 9) * (1 - sd * .3); } R.year({ ...U, uGrid: [shelf.cols, shelf.rows], uSA: sm(.02, .22, pull) }, B.subarray(0, j), 366);
+    if (!coarse && S.i >= 10) { let hot = -1; for (let i = 0; i < 365; i++) { const q = project(...M[i].p), r = .42 / q[2] * foc; if ((q[0] - ptr.x) ** 2 + (q[1] - ptr.y) ** 2 < r * r * 1.2) hot = i; } shelf.hot = hot; const s = $('#seen'); if (hot >= 0 && pull > .3) { const a = M[hot], q = project(...a.p), m_ = a.w.indexOf(Math.max(...a.w)); s.innerHTML = `Day ${hot + 1}<small>${a.w[0] + a.w[1] + a.w[2] < .3 ? 'Left clear' : `Done at ${clock(a.fin)}, mostly ${KN[m_].toLowerCase()}`}</small>`; s.style.transform = `translate3d(${clamp(q[0] - 50, 8, W - 190)}px,${q[1] - .42 / q[2] * foc - 60}px,0)`; s.style.opacity = 1; } else s.style.opacity = 0; } } else if (paint.y) $('#seen').style.opacity = 0; paint.y = v.yr > .5;
+  R.gather(U, v.yr > .5 ? 1 : 0);
+  // the iPhone looks at the same liquid
+  if (clamp(ph) > .05) { const c = $('#mini'), pr = Math.min(2, dprC) * phL[2].s, w = Math.round(c.clientWidth * pr), h = Math.round(c.clientHeight * pr); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (w && h && w <= R.W && h <= R.H) { const a = 1.18, hh = a * h / w; R.mini({ uBlk: U.uBlk, uLevel: sim.level, uTime: t, uNight: night, uView: [-a / 2, -.135, a / 2, -.135 + hh] }, w, h); const x = c._x || (c._x = c.getContext('2d')); x.clearRect(0, 0, w, h); x.drawImage(R.cv, 0, R.H - h, w, h, 0, 0, w, h); } const p1 = P.t.map(x => Math.round(255 * Math.pow(clamp(x), .4545))), p2 = P.h.map(x => Math.round(255 * Math.pow(clamp(x), .4545))), ps = `rgb(${p1})|rgb(${p2})`; if (phone._p !== ps) { phone._p = ps; phone.style.setProperty('--p1', `rgb(${p1})`); phone.style.setProperty('--p2', `rgb(${p2})`); } }
+  const gr = [], gp = [], gc = []; let gn = 0; hoursEl._a = lerp(hoursEl._a ?? 0, open ? 1 : 0, 1 - Math.exp(-dt * 14)); for (const G of glass) { const a = G.mac ? ma : G.el._a; if (a < .01 || gn >= 14) continue; const r = G.el.getBoundingClientRect(); if (!r.width || r.bottom < -30 || r.top > H + 30) continue; const s = r.width / G.el.offsetWidth; gr.push(r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2); gp.push(Math.min(G.r * s, r.height / 2), G.b, 1, a); const lt = light && !G.mac; gc.push(...(lt ? [.03, .04, .06] : [1, 1, 1]), lt ? G.t + .06 : G.t + .06); gn++; } while (gr.length < 56) { gr.push(0); gp.push(0); gc.push(0); }
+  const dn = Math.min(6, DR.length / 4); while (DR.length < 24) DR.push(0); while (DC.length < 18) DC.push(0); const l2 = Math.hypot(sun[0], .8) || 1;
+  R.finish({ uN: gn, uR: gr, uP: gp, uC: gc, uDN: dn, uD: DR.slice(0, 24), uDC: DC.slice(0, 18), uL2: [sun[0] / l2, -.8 / l2], uTime: t, uOpaque: RT.matches ? 1 : 0, uFade: Math.max(fade * fade, cut), uFadeC: P.h, uVeil: port ? veil(S) : [0, 1, 0], uBloom: lerp(.35, .9, night) });
+}
+/* keep it fluid: trade scene resolution, never frame rate */
+let slow = 0, fast = 0, ema = 16; function adapt(ms) { if (ms > 90) return; ema += (ms - ema) * .08; if (ema > 21) { slow++; fast = 0; } else if (ema < 17.6) { fast++; slow = Math.max(0, slow - 1); } if (slow > 22 && qi > 0) { qLock = Math.min(qLock, qi); setQ(qi - 1); slow = 0; } else if (fast > 260 && qi + 1 < qLock && QS[qi + 1] <= (dprC < 1.5 ? 1.4 : 1) && QS[qi + 1] ** 2 * W * H * dprC * dprC < (small ? 1.1e6 : 3.4e6)) { setQ(qi + 1); fast = 0; } }
+function setQ(i) { qi = i; ema = 16; R.resize(W, H, dprC, QS[qi]); }
+function fit() { measurePage(); dprC = Math.min(devicePixelRatio || 1, small ? 2.5 : 2); if (W * H * dprC * dprC > 9e6) dprC = Math.sqrt(9e6 / (W * H)); const want = Math.sqrt((small ? 5.6e5 : 1.4e6) / (W * H * dprC * dprC)); qi = 0; while (qi < QS.length - 1 && QS[qi + 1] <= Math.min(want * 1.04, dprC < 1.5 ? 1.2 : 1)) qi++; $('#gl').style.height = H + 'px'; R.resize(W, H, dprC, QS[qi]); buildShelf(R); textMode = ''; uT = where(scrollY); }
+
+/* ---------- hours menu, scrolling, sign-up ---------- */
+const hoursEl = $('#hours'), clk = $('#clock'); let open = false; const HOURS = ['5:52 am', '6:30 am', '8:40 am', '9:40 am', '12:55 pm', '1:50 pm', '3:20 pm', '4:05 pm', '5:25 pm', '6:40 pm', 'All year', 'Tomorrow']; hoursEl.innerHTML = secs.map((s, i) => i < 11 ? `<a href="#${s.id}">${s.dataset.t}<span>${HOURS[i]}</span></a>` : '').join('');
+const toggle = o => { open = o; hoursEl.classList.toggle('open', o); clk.setAttribute('aria-expanded', o); }; clk.onclick = () => toggle(!open); hoursEl.onclick = () => toggle(false); addEventListener('keydown', e => { if (e.key === 'Escape' && open) { toggle(false); clk.focus(); } }); addEventListener('pointerdown', e => { if (open && !e.target.closest('#hours,#clock')) toggle(false); });
+secs.forEach((s, i) => s.addEventListener('focusin', () => { if ((bars[i]._a ?? 0) < .5) { const y_ = tops[i] + (i > 9 ? hs[i] - H : 0); scrollTo(0, y_); } }));
+addEventListener('scroll', () => { uT = where(scrollY); idle = 0; }, { passive: true }); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!R) return; if (coarse && innerWidth === W) return; fit(); }, 120); });
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault(); const i = $('#email'), m = $('#msg'); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.value.trim())) { m.textContent = 'That address doesn’t look complete. Check it and try again.'; i.setAttribute('aria-invalid', 'true'); i.focus(); return; } i.removeAttribute('aria-invalid');
+  if (!EARLY_ACCESS_ENDPOINT) { shelf.fillT = 1; m.textContent = 'This preview isn’t connected to a sign-up list yet, so nothing was sent.'; return; }
+  const b = e.target.querySelector('button'); b.disabled = true; m.textContent = 'Pouring…'; try { const r = await fetch(EARLY_ACCESS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: i.value.trim() }) }); if (!r.ok) throw 0; shelf.fillT = 1; i.value = ''; m.textContent = 'You’re in. We’ll write when your glass is ready.'; } catch { m.textContent = 'That didn’t go through. Try again in a moment.'; } b.disabled = false;
+});
+(async function start() {
+  try { R = new Renderer($('#gl')); const px = R.gl.getExtension('KHR_parallel_shader_compile'); if (px) for (let i = 0; i < 400; i++) { if (R.pending.every(p => R.gl.getProgramParameter(p[1], px.COMPLETION_STATUS_KHR))) break; await new Promise(r => setTimeout(r, 16)); } R.ready(); $('#gl').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); }); }
+  catch (err) { console.warn('Brim: falling back to the still version.', err); document.documentElement.classList.add('nogl'); return; }
+  document.documentElement.classList.toggle('still', RM.matches); document.documentElement.classList.add('live'); fit(); su = uT; hint(); ui(); alive = true; requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
